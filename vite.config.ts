@@ -25,9 +25,10 @@ export default defineConfig({
 
 			// Content-Security-Policy is emitted by SvelteKit as a <meta> tag on every
 			// prerendered page. `mode: 'hash'` hashes the inline hydration bootstrap
-			// script so it is allowed without 'unsafe-inline'. nginx must NOT also send
-			// a CSP header, or the browser would enforce the intersection and block it.
-			// `frame-ancestors` cannot be set via <meta>, nginx keeps X-Frame-Options.
+			// script so it is allowed without 'unsafe-inline'. nginx and vercel.json must
+			// NOT send a fuller CSP header: the browser would enforce both policies and
+			// block the bootstrap. `frame-ancestors` cannot be set via <meta>, so they
+			// send a header CSP limited to `frame-ancestors 'none'` (plus X-Frame-Options).
 			csp: {
 				mode: 'hash',
 				directives: {
