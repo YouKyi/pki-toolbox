@@ -21,7 +21,7 @@ trust: see [Checkable privacy](#checkable-privacy) below.
 | ----------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------ |
 | Certificate decoder     | Decoding   | Every field of an X.509 certificate: subject, issuer, validity, SANs, key usage, fingerprints                      |
 | CSR decoder             | Decoding   | Subject, public key, signature algorithm and requested extensions of a PKCS#10 request                             |
-| Chain decoder           | Decoding   | Splits a concatenated PEM bundle into an ordered chain and verifies every issuer-to-subject link                   |
+| Chain decoder           | Decoding   | Orders a PEM bundle, checks each link: signature, CA flag, key usage, names, path length, dates (no trust store)   |
 | CRL decoder             | Decoding   | Revoked entries, dates and revocation reasons                                                                      |
 | PKCS#7 decoder          | Decoding   | Every certificate carried by a PKCS#7 / CMS bundle                                                                 |
 | PKCS#12 decoder         | Decoding   | Opens password-protected `.p12` / `.pfx` files                                                                     |

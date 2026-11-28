@@ -25,11 +25,21 @@
 		c.links[0]?.certificate.subject ??
 		'Certificate chain';
 
+	const problemCount = (c: DecodedChain) =>
+		c.problems.length === 1 ? '1 problem found' : `${c.problems.length} problems found`;
+
+	/** What was checked, never more: there is no trust store behind this page. */
+	const verdict = (c: DecodedChain) =>
+		c.complete
+			? 'ends in a self-signed CA certificate'
+			: c.consistent
+				? 'consistent up to the last certificate, root not included'
+				: problemCount(c);
+
 	const flow = createDecodeFlow({
 		run: (input) => decodeChain(input),
 		summary: (c) => `${leafName(c)} · chain of ${length(c)}`,
-		announce: (c) =>
-			`Chain decoded: ${length(c)}, ${c.complete ? 'every signature verified' : 'a link could not be verified'}`
+		announce: (c) => `Chain decoded: ${length(c)}, ${verdict(c)}. No trust store was consulted.`
 	});
 </script>
 
@@ -70,18 +80,18 @@
 			class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
 		>
 			{#snippet chainBadges()}
-				{#if chain.complete}<Badge tone="valid">Verified</Badge>
-				{:else}<Badge tone="expired">Incomplete</Badge>{/if}
+				{#if chain.consistent}<Badge tone="valid">Consistent</Badge>
+				{:else}<Badge tone="expired">Problems found</Badge>{/if}
 			{/snippet}
 			<VerdictBand
 				icon="link"
 				title={leafName(chain)}
 				lead="Chain of"
 				value={length(chain)}
-				note={chain.complete ? 'every signature verified' : 'a link could not be verified'}
-				meta={chain.complete
-					? 'Ends with a valid self-signed root'
-					: 'Does not end with a valid self-signed root'}
+				note={verdict(chain)}
+				meta={chain.consistent
+					? 'Signatures, CA flags, key usage, names, path lengths and dates checked. No trust store was consulted.'
+					: 'No trust store was consulted.'}
 				badges={chainBadges}
 			/>
 		</article>
@@ -97,10 +107,14 @@
 			</Alert>
 		{/if}
 
-		{#if !chain.complete}
-			<Alert variant="warn" title="Incomplete or unordered chain">
-				A signature could not be verified, or the chain does not end with a valid self-signed root.
-				Check the order of the certificates (leaf first, root last).
+		{#if !chain.consistent}
+			<Alert variant="warn" title="This chain does not hold">
+				<ul class="list-disc space-y-1 pl-5">
+					{#each chain.problems as problem, i (i)}
+						<li>{problem.message}</li>
+					{/each}
+				</ul>
+				<p class="mt-2">Check the order of the certificates (leaf first, root last).</p>
 			</Alert>
 		{/if}
 

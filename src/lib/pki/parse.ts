@@ -71,6 +71,10 @@ export type DecodedCertificate = {
 	extendedKeyUsage: string[];
 	extensions: ExtensionInfo[];
 	isCA: boolean;
+	/**
+	 * True when the subject equals the issuer AND the signature verifies with the
+	 * certificate's own public key. A DN match alone only makes it self-issued.
+	 */
 	isSelfSigned: boolean;
 	der: Uint8Array;
 };
@@ -295,9 +299,18 @@ export async function decodeCertificate(input: string): Promise<DecodedCertifica
 			critical: e.critical
 		})),
 		isCA: basicConstraints?.ca ?? false,
-		isSelfSigned: cert.subject === cert.issuer,
+		isSelfSigned: cert.subject === cert.issuer && (await isSignedBy(cert, cert)),
 		der
 	};
+}
+
+/** Verify `cert`'s signature against `issuer`'s public key (signature only). */
+export async function isSignedBy(cert: X509Certificate, issuer: X509Certificate): Promise<boolean> {
+	try {
+		return await cert.verify({ publicKey: issuer.publicKey, signatureOnly: true });
+	} catch {
+		return false;
+	}
 }
 
 /**

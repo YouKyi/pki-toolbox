@@ -114,7 +114,7 @@ test('S5 decode CSR example', async ({ page }) => {
 // ---------------------------------------------------------------------------
 // S6: Chain decoder via "Load an example" (TEST_CHAIN: leaf+intermediate+root)
 // ---------------------------------------------------------------------------
-test('S6 decode chain example (ordered, verified)', async ({ page }) => {
+test('S6 decode chain example (ordered, consistent)', async ({ page }) => {
 	await page.goto('/decode-chain');
 	await page.getByRole('button', { name: 'Load an example' }).click();
 	await page.getByRole('button', { name: 'Decode the chain' }).click();
@@ -126,8 +126,8 @@ test('S6 decode chain example (ordered, verified)', async ({ page }) => {
 	await expect(result.getByText(/Chain of/)).toBeVisible();
 	await expect(
 		result
-			.getByText('Verified', { exact: true })
-			.or(result.getByText('Incomplete', { exact: true }))
+			.getByText('Consistent', { exact: true })
+			.or(result.getByText('Problems found', { exact: true }))
 	).toBeVisible();
 
 	// The three roles are rendered, one CertCard each (badge labels, exact).
