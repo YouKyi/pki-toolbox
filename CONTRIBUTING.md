@@ -8,7 +8,11 @@ bar and the workflow.
 Requirements: **Node 24** and the **pnpm** version pinned by `packageManager`.
 
 ```sh
-npm install -g "$(node -p "require('./package.json').packageManager")"
+# npm ignores the +sha512 suffix of packageManager: check the tarball first.
+PM="$(node -p "require('./package.json').packageManager")"
+TGZ="$(npm pack --silent "${PM%%+*}")"
+node -e 'const [w,f]=process.argv.slice(1),h=require("crypto").createHash("sha512").update(require("fs").readFileSync(f)).digest("hex");if(h!==w)throw new Error(f+": sha512 "+h+" does not match packageManager")' "${PM#*+sha512.}" "$TGZ" \
+  && npm install -g "./$TGZ" && rm "$TGZ"
 pnpm install
 pnpm dev          # dev server on http://localhost:5173
 ```

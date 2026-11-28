@@ -28,9 +28,10 @@ variables:
   - '.dockerignore'
   - '.gitlab-ci.yml'
 
-# Rules communes aux trois jobs de la chaine image (build, scan, promotion).
+# Rules communes aux trois jobs de la chaine image (build, scan, promotion). Seul un
+# tag de release vX.Y.Z publie, comme le tag_regex par defaut de gitlab-release.
 .image-rules: &image-rules
-  - if: $CI_COMMIT_TAG
+  - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
   - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     changes: *build-paths
   - if: $CI_COMMIT_BRANCH
@@ -51,20 +52,26 @@ variables:
 #     et detruit avec lui ;
 #   - gitlab-release : une section de changelog absente publiait une release aux
 #     notes VIDES, definitivement et sans signal.
+#
+# Composants epingles par SHA de commit, version en commentaire : un tag du catalog
+# deplace ne change pas ce qui tourne ici avec RELEASE_SIGNING_KEY et les jetons de
+# registre. Renovate tient le SHA et le commentaire ensemble (customManagers de
+# renovate.json) ; component.version est alors vide, les bandeaux de log des
+# composants affichent le SHA a la place.
 include:
-  - component: $CI_SERVER_FQDN/youkyi-hq/platform/ci/ci-catalog/gitleaks-scan@v5.2.1
+  - component: $CI_SERVER_FQDN/youkyi-hq/platform/ci/ci-catalog/gitleaks-scan@70b7e3beb712e1ae1cec07a5a638999d9d6402ff # v5.2.1
     inputs:
       stage: lint
-  - component: $CI_SERVER_FQDN/youkyi-hq/platform/ci/ci-catalog/ggshield-scan@v5.2.1
+  - component: $CI_SERVER_FQDN/youkyi-hq/platform/ci/ci-catalog/ggshield-scan@70b7e3beb712e1ae1cec07a5a638999d9d6402ff # v5.2.1
     inputs:
       stage: lint
-  - component: $CI_SERVER_FQDN/youkyi-hq/platform/ci/ci-catalog/trivy-vuln@v5.2.1
+  - component: $CI_SERVER_FQDN/youkyi-hq/platform/ci/ci-catalog/trivy-vuln@70b7e3beb712e1ae1cec07a5a638999d9d6402ff # v5.2.1
     inputs:
       stage: lint
-  - component: $CI_SERVER_FQDN/youkyi-hq/platform/ci/ci-catalog/trivy-secret@v5.2.1
+  - component: $CI_SERVER_FQDN/youkyi-hq/platform/ci/ci-catalog/trivy-secret@70b7e3beb712e1ae1cec07a5a638999d9d6402ff # v5.2.1
     inputs:
       stage: lint
-  - component: $CI_SERVER_FQDN/youkyi-hq/platform/ci/ci-catalog/trivy-license@v5.2.1
+  - component: $CI_SERVER_FQDN/youkyi-hq/platform/ci/ci-catalog/trivy-license@70b7e3beb712e1ae1cec07a5a638999d9d6402ff # v5.2.1
     inputs:
       stage: lint
       # Ce projet est publie sous MIT et distribue publiquement (GitHub, GHCR,
@@ -73,7 +80,7 @@ include:
   # Chaine image v3 : build d'un candidat, scan Trivy par digest, puis promotion de
   # ce seul digest. Rien de non scanne ne recoit :<sha>, latest ni la version.
   # Les gates attendus par la v2 avant le build attendent desormais la promotion.
-  - component: $CI_SERVER_FQDN/youkyi-hq/platform/ci/ci-catalog/container-image@v5.2.1
+  - component: $CI_SERVER_FQDN/youkyi-hq/platform/ci/ci-catalog/container-image@70b7e3beb712e1ae1cec07a5a638999d9d6402ff # v5.2.1
     inputs:
       stage: docker
       rules: *image-rules
@@ -105,12 +112,12 @@ include:
   # du bot, apres les memes gates que la promotion. Dans le pipeline du tag, la
   # provenance verifie la signature avant la promotion et la release. Ne rien pousser
   # sur release/next : les notes s'ecrivent dans [Unreleased] du CHANGELOG, par MR.
-  # Prerequis : RELEASE_TOKEN et RELEASE_SIGNING_KEY portees sur l'environnement
-  # release, la cle publique du bot dans allowed_signers ; projet en merge commit,
+  # Prerequis : RELEASE_TOKEN et RELEASE_SIGNING_KEY protegees, masquees et portees
+  # sur l'environnement release, la cle publique du bot dans allowed_signers ; projet en merge commit,
   # pipeline vert exige, pipeline ignore refuse. Tag signe a la main, chaque
   # mainteneur selon ses outils : OpenPGP (YubiKey) contre release-signers.asc, SSH
   # contre allowed_signers, a cote de la cle du bot.
-  - component: $CI_SERVER_FQDN/youkyi-hq/platform/ci/ci-catalog/auto-release@v5.2.1
+  - component: $CI_SERVER_FQDN/youkyi-hq/platform/ci/ci-catalog/auto-release@70b7e3beb712e1ae1cec07a5a638999d9d6402ff # v5.2.1
     inputs:
       version_files: package.json
       gpg_public_keys: release-signers.asc
@@ -123,7 +130,7 @@ include:
         - { job: 'catalog:trivy-vuln', artifacts: false }
         - { job: 'catalog:trivy-secret', artifacts: false }
         - { job: 'catalog:trivy-license', artifacts: false }
-  - component: $CI_SERVER_FQDN/youkyi-hq/platform/ci/ci-catalog/gitlab-release@v5.2.1
+  - component: $CI_SERVER_FQDN/youkyi-hq/platform/ci/ci-catalog/gitlab-release@70b7e3beb712e1ae1cec07a5a638999d9d6402ff # v5.2.1
     inputs:
       stage: release
       release_name: 'pki-toolbox $CI_COMMIT_TAG'
@@ -149,7 +156,10 @@ workflow:
     - if: $CI_COMMIT_BRANCH =~ /^release\// && $CI_PIPELINE_SOURCE == "push"
       when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_TAG
+    # Tags de release vX.Y.Z seulement : un autre tag n'a aucun pipeline (pas de
+    # CI_COMMIT_BRANCH, aucune rule ne le retient), donc ni chaine image ni
+    # provenance. Tout pipeline de tag qui peut promouvoir garde la provenance.
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
     - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
       when: never
     - if: $CI_COMMIT_BRANCH
@@ -159,13 +169,24 @@ default:
   image: node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
   cache:
     key:
+      # A merge-request pipeline never writes the store a protected pipeline
+      # reads: the project's "separate caches for protected branches" setting
+      # already splits them, the prefix keeps that true without it.
+      prefix: pnpm-protected-$CI_COMMIT_REF_PROTECTED
       files:
         - pnpm-lock.yaml
     paths:
       - .pnpm-store
   before_script:
     # Exact pnpm of `packageManager`, via npm: corepack is gone from Node 25 on.
-    - npm install -g --no-fund --no-audit "$(node -p "require('./package.json').packageManager")"
+    # npm ignores the +sha512 suffix, so the tarball is fetched, checked against
+    # it (a missing suffix fails too), then installed from disk.
+    - >-
+      PM="$(node -p "require('./package.json').packageManager")"
+      && TGZ="$(npm pack --silent "${PM%%+*}")"
+      && node -e 'const [w,f]=process.argv.slice(1),h=require("crypto").createHash("sha512").update(require("fs").readFileSync(f)).digest("hex");if(h!==w)throw new Error(f+": sha512 "+h+" does not match packageManager")' "${PM#*+sha512.}" "$TGZ"
+      && npm install -g --no-fund --no-audit "./$TGZ"
+      && rm "$TGZ"
     - pnpm config set store-dir .pnpm-store
     - pnpm install --frozen-lockfile
 

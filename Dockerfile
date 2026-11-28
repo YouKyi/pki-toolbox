@@ -12,8 +12,13 @@ COPY package.json pnpm-lock.yaml ./
 # (hence after the COPY): a version hardcoded here drifts silently every time
 # Renovate bumps that field, and the build would then run on a pnpm the
 # lockfile was not written by. npm rather than corepack, which Node no longer
-# bundles from v25 on.
-RUN npm install -g --no-fund --no-audit "$(node -p "require('./package.json').packageManager")"
+# bundles from v25 on. npm ignores the +sha512 suffix, so the tarball is
+# fetched, checked against it (a missing suffix fails too), then installed.
+RUN PM="$(node -p "require('./package.json').packageManager")" \
+ && TGZ="$(npm pack --silent "${PM%%+*}")" \
+ && node -e 'const [w,f]=process.argv.slice(1),h=require("crypto").createHash("sha512").update(require("fs").readFileSync(f)).digest("hex");if(h!==w)throw new Error(f+": sha512 "+h+" does not match packageManager")' "${PM#*+sha512.}" "$TGZ" \
+ && npm install -g --no-fund --no-audit "./$TGZ" \
+ && rm "$TGZ"
 RUN pnpm install --frozen-lockfile
 
 # Build the fully static output into /app/build.

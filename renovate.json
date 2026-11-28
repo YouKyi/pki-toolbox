@@ -14,6 +14,12 @@
 			"description": "The e2e image ships browsers under a build-number path the npm client resolves exactly (chromium_headless_shell-<build>). Bumped apart, each MR breaks the other's e2e job.",
 			"matchPackageNames": ["@playwright/test", "mcr.microsoft.com/playwright"],
 			"groupName": "playwright"
+		},
+		{
+			"description": "ci-catalog components are pinned by commit SHA and updated by the custom manager below; the built-in gitlabci manager would read the SHA as an invalid version.",
+			"matchManagers": ["gitlabci"],
+			"matchDepNames": ["youkyi-hq/platform/ci/ci-catalog"],
+			"enabled": false
 		}
 	],
 	"customManagers": [
@@ -23,6 +29,17 @@
 			"matchStrings": ["TRIVY_VERSION:\\s*'(?<currentValue>[^']+)'"],
 			"depNameTemplate": "aquasec/trivy",
 			"datasourceTemplate": "docker"
+		},
+		{
+			"customType": "regex",
+			"description": "ci-catalog components pinned as @<commit sha> # vX.Y.Z: the tag gives the version, its commit the new SHA.",
+			"managerFilePatterns": ["/^\\.gitlab-ci\\.yml$/"],
+			"matchStrings": [
+				"component: \\$CI_SERVER_FQDN/(?<depName>youkyi-hq/platform/ci/ci-catalog)/[a-z0-9-]+@(?<currentDigest>[0-9a-f]{40}) # (?<currentValue>v\\d+\\.\\d+\\.\\d+)"
+			],
+			"datasourceTemplate": "gitlab-tags",
+			"registryUrlTemplate": "https://gitlab.int.youkyi.net",
+			"versioningTemplate": "semver"
 		}
 	]
 }
