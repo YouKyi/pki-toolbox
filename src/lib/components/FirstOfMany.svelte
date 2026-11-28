@@ -37,15 +37,21 @@
 	const others = $derived(unreadBlocks(input, count + keys));
 </script>
 
+<!-- The neutral lines carry the charter's marker in its note tone, held to the
+     height of the first line so it centres on it. -->
 {#if count > 1}
 	<p class="flex items-start gap-2 text-sm text-ink-2">
-		<Icon name="info" size={16} class="mt-0.5 shrink-0 text-ink-3" />
+		<span class="flex h-5 shrink-0 items-center">
+			<Icon name="info" size={16} class="yk-marker yk-marker--sm yk-marker--note" />
+		</span>
 		<span>This paste carries {count} certificates. {reading}</span>
 	</p>
 {/if}
 {#if keys > 0}
 	<p class="flex items-start gap-2 text-sm text-ink-2">
-		<Icon name="info" size={16} class="mt-0.5 shrink-0 text-ink-3" />
+		<span class="flex h-5 shrink-0 items-center">
+			<Icon name="info" size={16} class="yk-marker yk-marker--sm yk-marker--note" />
+		</span>
 		<span>
 			This paste also carries {keys === 1 ? 'a private key' : `${keys} private keys`}, which this
 			tool does not read.

@@ -2,43 +2,24 @@
 	export type AlertVariant = 'error' | 'warn' | 'info' | 'success';
 
 	/**
-	 * DA v2 · l'encadré est un plan NEUTRE ; le sens se lit à son FILET, à son
-	 * icône et à son libellé. Pas de fond teinté, pas de rouge hors terminal :
-	 * une erreur se signale par l'orange ET son texte.
-	 *
-	 * Le rail de 3px à gauche a été retiré : c'est la signature visuelle des
-	 * sites générés, et elle ne dit rien que le filet ne dise mieux. Le bloc qui
-	 * porte un état prend l'accent sur tout son pourtour, exactement comme la
-	 * boîte de saisie qui contient une clé privée. Un seul vocabulaire : ce qui
-	 * est en cause est cerné, jamais barré.
+	 * Identité 4 · composant Alert de la charte : une surface blanche, un contour
+	 * d'un pixel dans le ton, le marqueur du ton, le titre en gras puis le fait.
+	 * Bleu pour l'information, orange pour l'avertissement (rôle ajouté par
+	 * pki-toolbox, la charte n'en a pas), rouge pour l'erreur et le vrai
+	 * problème, vert pour ce qui est vérifié.
 	 */
-	const STYLES: Record<AlertVariant, { ring: string; icon: string; iconColor: string }> = {
-		error: {
-			ring: 'ring-[color:var(--yk-accent)]',
-			icon: 'alert-triangle',
-			iconColor: 'text-[color:var(--yk-accent-txt)]'
-		},
-		warn: {
-			ring: 'ring-[color:var(--yk-accent)]',
-			icon: 'alert-triangle',
-			iconColor: 'text-[color:var(--yk-accent-txt)]'
-		},
-		info: {
-			ring: 'ring-line',
-			icon: 'info',
-			iconColor: 'text-slate-500 dark:text-slate-400'
-		},
-		success: {
-			ring: 'ring-[color:var(--yk-ok)]',
-			icon: 'check',
-			iconColor: 'text-[color:var(--yk-ok)]'
-		}
+	type Tone = 'info' | 'warning' | 'risk' | 'verified';
+
+	const TONE: Record<AlertVariant, Tone> = {
+		error: 'risk',
+		warn: 'warning',
+		info: 'info',
+		success: 'verified'
 	};
 </script>
 
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import Icon from './Icon.svelte';
 
 	let {
 		variant = 'info',
@@ -46,17 +27,41 @@
 		id,
 		children
 	}: { variant?: AlertVariant; title?: string; id?: string; children?: Snippet } = $props();
+
+	const tone = $derived(TONE[variant]);
 </script>
 
-<div
-	{id}
-	class="relative flex gap-3 overflow-hidden rounded-xl bg-surface-2 px-4 py-3 text-sm text-slate-700 ring-1 ring-inset {STYLES[
-		variant
-	].ring} dark:text-slate-200"
->
-	<Icon name={STYLES[variant].icon} size={18} class="mt-0.5 shrink-0 {STYLES[variant].iconColor}" />
-	<div class="min-w-0">
-		{#if title}<p class="font-semibold text-slate-900 dark:text-slate-100">{title}</p>{/if}
-		{#if children}<div class="break-words {title ? 'mt-0.5' : ''}">{@render children()}</div>{/if}
+<!-- The title keeps its own line: the charter runs it into the fact as « Risque. »,
+     but these titles carry no period, and run on they would read as one sentence. -->
+<div {id} class="yk-alert yk-alert--{tone}">
+	<span class="yk-alert__icon">
+		<!-- Marker of the charter (Lucide, ISC): the shape doubles the tone, the
+		     title says it in words. -->
+		<svg class="yk-marker yk-marker--{tone}" viewBox="0 0 24 24" aria-hidden="true">
+			{#if tone === 'risk'}
+				<!-- An octagon for a real problem, a triangle for a warning: the two
+				     differ in shape, not only in hue. -->
+				<path
+					d="M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z"
+				/>
+				<path d="M12 8v4" />
+				<path d="M12 16h.01" />
+			{:else if tone === 'warning'}
+				<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+				<path d="M12 9v4" />
+				<path d="M12 17h.01" />
+			{:else if tone === 'verified'}
+				<circle cx="12" cy="12" r="10" />
+				<path d="m9 12 2 2 4-4" />
+			{:else}
+				<circle cx="12" cy="12" r="10" />
+				<path d="M12 16v-4" />
+				<path d="M12 8h.01" />
+			{/if}
+		</svg>
+	</span>
+	<div class="yk-alert__text">
+		{#if title}<p class="yk-alert__title">{title}</p>{/if}
+		{#if children}<div class="break-words {title ? 'mt-1' : ''}">{@render children()}</div>{/if}
 	</div>
 </div>

@@ -36,9 +36,7 @@
 	}
 </script>
 
-<div
-	class="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-dashed border-slate-300 px-4 py-2.5 dark:border-slate-700"
->
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line px-4 py-2">
 	<Icon name="lock" size={16} class="shrink-0 text-ink-3" />
 	<p class="text-sm text-ink-2">Decoded in this page. Nothing you paste leaves it.</p>
 	<button
@@ -46,29 +44,26 @@
 		onclick={() => (open = !open)}
 		aria-expanded={open}
 		aria-controls={panelId}
-		class="ml-auto inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-slate-500 transition hover:text-teal-700 max-sm:min-h-11 dark:text-slate-400 dark:hover:text-teal-400"
+		class="yk-btn yk-btn--xs ml-auto"
 	>
 		{network.marked ? `Verify: ${network.count} requests` : 'Verify'}
-		<Icon name="chevron-down" size={13} class={open ? 'rotate-180 transition' : 'transition'} />
+		<Icon name="chevron-down" size={16} class={open ? 'rotate-180 transition' : 'transition'} />
 	</button>
 </div>
 
 {#if open}
-	<div
-		id={panelId}
-		class="space-y-3 border-b border-dashed border-slate-300 px-4 py-3 dark:border-slate-700"
-	>
+	<div id={panelId} class="space-y-3 border-b border-line px-4 py-3">
 		{#if directive}
 			<p class="text-sm text-ink-2">This page's meta policy, read here from its own markup:</p>
-			<!-- Du code : bloc terminal de la charte, sombre même en page claire. -->
-			<pre class="ykterm ykterm__body">{directive}</pre>
+			<!-- Du code : composant CodeBlock de la charte, fond encre dans les deux thèmes. -->
+			<pre class="yk-codeblock yk-codeblock__body"><code class="px-4">{directive}</code></pre>
 			<p class="text-sm text-ink-2">
-				<code class="font-mono text-xs">connect-src</code> governs the requests a script opens
-				itself: fetch, XHR, WebSocket, EventSource and beacon. At
-				<code class="font-mono text-xs">'none'</code>, the browser refuses all of them. Links,
-				images and navigation fall under other rules; what keeps an artefact out of those is this
-				page's own source, open for review: no link, image or navigation it makes carries what you
-				paste to a server.
+				<code class="yk-code">connect-src</code> governs the requests a script opens itself: fetch,
+				XHR, WebSocket, EventSource and beacon. At
+				<code class="yk-code">'none'</code>, the browser refuses all of them. Links, images and
+				navigation fall under other rules; what keeps an artefact out of those is this page's own
+				source, open for review: no link, image or navigation it makes carries what you paste to a
+				server.
 			</p>
 		{:else}
 			<p class="text-sm text-ink-2">
@@ -97,21 +92,14 @@
 		{/if}
 
 		<div class="flex flex-wrap items-center gap-2">
-			<button
-				type="button"
-				onclick={testPolicy}
-				disabled={testing}
-				class="yk-pressable inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-surface-2 disabled:opacity-50 max-sm:min-h-11 dark:border-slate-700 dark:text-slate-200"
-			>
-				<Icon name={testing ? 'clock' : 'globe'} size={14} />
+			<button type="button" onclick={testPolicy} disabled={testing} class="yk-btn yk-btn--sm">
+				<Icon name={testing ? 'clock' : 'globe'} size={16} />
 				{testing ? 'Trying…' : 'Try to send something'}
 			</button>
 			{#if attempt}
 				<p
 					role="status"
-					class="text-xs {attempt.outcome === 'allowed'
-						? 'text-[color:var(--yk-accent)]'
-						: 'text-ink-2'}"
+					class="text-xs {attempt.outcome === 'allowed' ? 'text-risk' : 'text-ink-2'}"
 				>
 					{#if attempt.outcome === 'refused'}
 						Refused by the browser{attempt.directive ? `, on ${attempt.directive}` : ''}. The

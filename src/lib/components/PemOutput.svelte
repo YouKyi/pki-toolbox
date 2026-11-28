@@ -3,9 +3,10 @@
 	 * PEM result block with copy and download actions, shared by the
 	 * generation tools.
 	 *
-	 * DA v2 · c'est du code : il est rendu en BLOC TERMINAL, la signature
-	 * technique de la charte. Palette verrouillée, toujours sombre même sur
-	 * page claire (façon capture), spec brand/terminal-block.md.
+	 * Identité 4 · c'est le contenu d'un fichier, pas une session tapée : il est
+	 * rendu en composant CodeBlock de la charte, fond encre dans les deux thèmes.
+	 * Le titre s'enroule plutôt que de se tronquer : sur mobile, une ellipse
+	 * masquerait le seul libellé qui dit de quel artefact il s'agit.
 	 */
 	import Icon from './Icon.svelte';
 	import { writeToClipboard } from '#lib/clipboard.js';
@@ -25,8 +26,8 @@
 		/**
 		 * Starts closed, showing its bar alone. A block whose content the reader
 		 * rarely needs to read still needs to be there to be copied, and a closed
-		 * terminal window is a bar with nothing under it: no new vocabulary, and
-		 * copy and download stay reachable without opening anything.
+		 * block is its header with nothing under it: no new vocabulary, and copy
+		 * and download stay reachable without opening anything.
 		 */
 		foldable?: boolean;
 	};
@@ -52,12 +53,9 @@
 	}
 </script>
 
-<article class="ykterm">
-	<header class="ykterm__bar">
-		<span class="ykterm__dot"></span>
-		<span class="ykterm__dot"></span>
-		<span class="ykterm__dot live"></span>
-		<span class="ykterm__title">{title}</span>
+<article class="yk-codeblock">
+	<header class="yk-codeblock__head flex-wrap {shown ? '' : 'border-b-0'}">
+		<span class="yk-codeblock__title [overflow-wrap:anywhere] whitespace-normal">{title}</span>
 		<div class="ml-auto flex shrink-0 gap-2">
 			{#if foldable}
 				<button
@@ -65,34 +63,30 @@
 					onclick={() => (open = !open)}
 					aria-expanded={shown}
 					aria-controls={bodyId}
-					class="yk-pressable inline-flex items-center gap-1.5 rounded-md border border-[#3a342e] px-2.5 py-1 font-mono text-xs font-medium text-[#f2f0ec] transition hover:bg-[#2a2622] max-sm:min-h-11"
+					class="yk-btn yk-btn--xs yk-btn--on-dark"
 				>
 					<Icon
 						name="chevron-down"
-						size={13}
+						size={16}
 						class={shown ? 'rotate-180 transition' : 'transition'}
 					/>
 					{shown ? 'Hide' : 'Show'}
 				</button>
 			{/if}
-			<button
-				type="button"
-				onclick={copy}
-				class="yk-pressable inline-flex items-center gap-1.5 rounded-md border border-[#3a342e] px-2.5 py-1 font-mono text-xs font-medium text-[#f2f0ec] transition hover:bg-[#2a2622] max-sm:min-h-11"
-			>
-				<Icon name={copied ? 'check' : 'copy'} size={13} />
+			<button type="button" onclick={copy} class="yk-btn yk-btn--xs yk-btn--on-dark">
+				<Icon name={copied ? 'check' : 'copy'} size={16} />
 				{copied ? 'Copied' : 'Copy'}
 			</button>
-			<button
-				type="button"
-				onclick={download}
-				class="yk-pressable inline-flex items-center gap-1.5 rounded-md border border-[#3a342e] px-2.5 py-1 font-mono text-xs font-medium text-[#f2f0ec] transition hover:bg-[#2a2622] max-sm:min-h-11"
-			>
-				<Icon name="upload" size={13} class="rotate-180" /> Download
+			<button type="button" onclick={download} class="yk-btn yk-btn--xs yk-btn--on-dark">
+				<Icon name="upload" size={16} class="rotate-180" /> Download
 			</button>
 		</div>
 	</header>
 	{#if shown}
-		<pre id={bodyId} class="ykterm__body max-h-56">{value}</pre>
+		<!-- The text stays whole inside one `code`, not split into the charter's
+		     line spans: what is read back from the page (a selection, `innerText`)
+		     must be the PEM byte for byte, blank lines included. The inline padding
+		     is the one those spans would have carried. -->
+		<pre id={bodyId} class="yk-codeblock__body max-h-56"><code class="px-4">{value}</code></pre>
 	{/if}
 </article>

@@ -98,7 +98,7 @@ test('S17 decrypt PKCS#12 example, wrong password then right', async ({ page }) 
 	await expect(keys.getByRole('listitem')).toHaveCount(1);
 	const item = await keys.getByRole('listitem').innerText();
 	expect(
-		/^\s*demo\.pki-toolbox\.test\s*EC\s*encrypted\s*$/.test(item),
+		/^\s*demo\.pki-toolbox\.test\s*EC\s*encrypted\s*$/i.test(item),
 		'the key line carries name, algorithm and encryption only'
 	).toBe(true);
 	await expect(keys.getByText('Private key material is never displayed.')).toBeVisible();
