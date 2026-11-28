@@ -43,23 +43,21 @@
 
 <ToolHeader {tool} />
 
-<div class="mb-3 flex flex-wrap items-end gap-3">
-	<label class="flex flex-col gap-1 text-sm">
-		<span class="font-medium text-slate-600 dark:text-slate-300">File password</span>
-		<input
-			type="password"
-			bind:value={password}
-			autocomplete="off"
-			placeholder="password…"
-			class="w-64 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:ring-2 focus:ring-teal-500/40 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-		/>
+<div class="mb-4 flex flex-wrap items-end gap-3">
+	<label class="yk-field w-64 max-w-full">
+		<span class="yk-field__label">File password</span>
+		<span class="yk-field__box">
+			<input
+				type="password"
+				bind:value={password}
+				autocomplete="off"
+				placeholder="password…"
+				class="yk-field__input"
+			/>
+		</span>
 	</label>
-	<button
-		type="button"
-		onclick={loadExample}
-		class="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-500 transition hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-400"
-	>
-		<Icon name="file-text" size={16} /> Load an example
+	<button type="button" onclick={loadExample} class="yk-btn">
+		<span class="yk-btn__icon"><Icon name="file-text" size={16} /></span> Load an example
 	</button>
 </div>
 
@@ -91,9 +89,7 @@
 
 		{#if flow.result}
 			{@const store = flow.result}
-			<article
-				class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
-			>
+			<article class="yk-card block overflow-hidden p-0">
 				{#snippet p12Badges()}
 					{#if store.integrityVerified}<Badge tone="valid">MAC verified</Badge>
 					{:else}<Badge tone="warn">No integrity MAC</Badge>{/if}
@@ -111,20 +107,16 @@
 			</article>
 
 			{#if store.keys.length}
-				<div
-					class="rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
-				>
-					<h3 class="mb-2 text-xs font-semibold tracking-wide text-ink-3 uppercase">
-						Private keys
-					</h3>
+				<div class="yk-card block">
+					<h3 class="mb-2 flex"><span class="yk-card__kicker">Private keys</span></h3>
 					<ul class="space-y-2">
 						{#each store.keys as key, i (i)}
 							<li class="flex flex-wrap items-center gap-2 text-sm">
-								<Icon name="lock" size={16} class="text-slate-500" />
-								<span class="font-medium text-slate-900 dark:text-slate-200">
+								<Icon name="lock" size={16} class="text-ink-3" />
+								<span class="font-medium text-ink">
 									{key.friendlyName ?? '(no name)'}
 								</span>
-								{#if key.algorithm}<Badge tone="info">{key.algorithm}</Badge>{/if}
+								{#if key.algorithm}<Badge tone="neutral" data>{key.algorithm}</Badge>{/if}
 								{#if key.encrypted}<Badge tone="neutral">encrypted</Badge>{/if}
 							</li>
 						{/each}

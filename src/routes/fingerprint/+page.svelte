@@ -65,9 +65,7 @@
 		{#if flow.result}
 			<FirstOfMany input={flow.input} reading="These are the first one's fingerprints." />
 			{@const cert = flow.result}
-			<article
-				class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
-			>
+			<article class="yk-card block overflow-hidden p-0">
 				<!-- The digests themselves are the answer, and they are one row below;
 				     the band names what was hashed and over how much. -->
 				<VerdictBand
@@ -84,7 +82,7 @@
 			</article>
 			<Alert variant="info">
 				Fingerprints are digests of the certificate's complete DER, the same value shown by a
-				browser or by <code class="font-mono text-xs">openssl x509 -fingerprint</code>.
+				browser or by <code class="yk-code">openssl x509 -fingerprint</code>.
 			</Alert>
 		{/if}
 

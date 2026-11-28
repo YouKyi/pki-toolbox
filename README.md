@@ -156,8 +156,10 @@ docker run -p 8080:8080 pki-toolbox
 - **SvelteKit 2** + **TypeScript**, built with `adapter-static` to plain
   HTML/JS: every route is prerendered and there is no Node runtime in
   production.
-- **TailwindCSS** for styling, on the youkyi design system: light by default,
-  dark as the signature theme (the choice is persisted).
+- **TailwindCSS** for layout, on the youkyi design system (identity 4), whose
+  tokens and component styles are copied from `youkyi-brand` by
+  `scripts/sync-brand.mjs`. Light, dark or following the system, the choice is
+  persisted. See `DESIGN.md`.
 - All parsing lives in pure, testable functions under `src/lib/pki/`, with no
   Svelte import: `parse.ts`, `chain.ts`, `crl.ts`, `pkcs7.ts`, `pkcs12.ts`,
   `asn1.ts`, `convert.ts`, `format.ts`, `pem.ts`, `oids.ts`, `detect.ts`,

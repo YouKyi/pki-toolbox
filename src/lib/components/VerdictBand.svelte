@@ -45,21 +45,17 @@
 		$props();
 </script>
 
-<header class="border-b border-slate-200 bg-surface-2 px-5 py-5 dark:border-slate-800">
+<header class="border-b border-line bg-surface-2 px-5 py-5">
 	<div class="flex flex-wrap items-start gap-3">
-		<span
-			class="yk-chip grid h-9 w-9 shrink-0 place-items-center bg-slate-200 text-ink-2 dark:bg-slate-700"
-		>
+		<span class="yk-chip grid h-9 w-9 shrink-0 place-items-center bg-surface-3 text-ink-2">
 			<Icon name={icon} size={20} />
 		</span>
 		<!-- A floor (not min-w-0) so the title block cannot be squeezed to a few
 		     pixels by the badges: below it, the wrapping header drops the badges to
 		     their own line instead. -->
 		<div class="min-w-[10rem] flex-1">
-			<h2
-				id={headingId}
-				class="font-head text-xl leading-tight font-bold tracking-tight [overflow-wrap:anywhere] text-ink"
-			>
+			<!-- Title of the charter's card: Inter 20 in 600. -->
+			<h2 id={headingId} class="yk-card__title [overflow-wrap:anywhere]">
 				<!-- The separator lives inside the span: a newline between the index and
 				     the title is trimmed, which would print "#1demo.example.test". -->
 				{#if index !== undefined}<span class="text-ink-3">#{index + 1}&nbsp;</span>{/if}{title}
@@ -67,7 +63,7 @@
 			{#if value}
 				<!-- Parentheses rather than a separator: when the line wraps on a phone,
 				     a leading middot reads as a stray bullet. -->
-				<p class="mt-2 text-[15px] text-ink">
+				<p class="mt-2 text-[length:var(--yk-text-ui)] text-ink">
 					{#if lead}{lead}{/if}
 					{#if datetime}<time {datetime} class="font-mono">{value}</time>{:else}<span
 							class="font-mono"
@@ -82,7 +78,7 @@
 			{/if}
 		</div>
 		{#if badges}
-			<div class="flex flex-wrap items-center gap-1.5">{@render badges()}</div>
+			<div class="flex flex-wrap items-center gap-2">{@render badges()}</div>
 		{/if}
 	</div>
 </header>

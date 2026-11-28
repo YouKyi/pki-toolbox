@@ -16,8 +16,6 @@
 	const tool = requireTool('generate-selfsigned');
 
 	const algorithms = Object.entries(KEY_ALGORITHM_LABELS) as [KeyAlgorithmChoice, string][];
-	const inputClass =
-		'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:ring-2 focus:ring-teal-500/40 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100';
 
 	let commonName = $state('example.local');
 	let organization = $state('');
@@ -72,66 +70,107 @@
 
 <ToolHeader {tool} />
 
-<div
-	class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
->
-	<div class="grid gap-4 sm:grid-cols-2">
-		<label class="flex flex-col gap-1 text-sm">
-			<span class="font-medium text-slate-600 dark:text-slate-300">Common Name (CN) *</span>
-			<input
-				bind:value={commonName}
-				required
-				aria-required="true"
-				class={inputClass}
-				placeholder="example.local"
-			/>
-		</label>
-		<label class="flex flex-col gap-1 text-sm">
-			<span class="font-medium text-slate-600 dark:text-slate-300">Organization (O)</span>
-			<input bind:value={organization} class={inputClass} placeholder="(optional)" />
-		</label>
-		<label class="flex flex-col gap-1 text-sm">
-			<span class="font-medium text-slate-600 dark:text-slate-300">Country (C)</span>
-			<input bind:value={country} class={inputClass} placeholder="FR" maxlength="2" />
-		</label>
-		<label class="flex flex-col gap-1 text-sm">
-			<span class="font-medium text-slate-600 dark:text-slate-300">Key algorithm</span>
-			<select bind:value={keyAlgorithm} class={inputClass}>
-				{#each algorithms as [value, label] (value)}
-					<option {value}>{label}</option>
-				{/each}
-			</select>
-		</label>
-		<label class="flex flex-col gap-1 text-sm">
-			<span class="font-medium text-slate-600 dark:text-slate-300">Validity (days)</span>
-			<input type="number" bind:value={validityDays} min="1" max="7300" class={inputClass} />
-		</label>
-		<label class="flex flex-col gap-1 text-sm">
-			<span class="font-medium text-slate-600 dark:text-slate-300">
-				Subject Alternative Names (DNS)
+<!-- The charter's form: fields of the system, label above, 20px apart, two to a
+     row where the width allows; a card around them as one self-contained block. -->
+<div class="yk-card block">
+	<div class="grid gap-5 sm:grid-cols-2">
+		<label class="yk-field">
+			<span class="yk-field__label">Common Name (CN) *</span>
+			<span class="yk-field__box">
+				<input
+					bind:value={commonName}
+					required
+					aria-required="true"
+					class="yk-field__input"
+					placeholder="example.local"
+				/>
 			</span>
-			<input bind:value={sansText} class={inputClass} placeholder="example.com, www.example.com" />
+		</label>
+		<label class="yk-field">
+			<span class="yk-field__label">Organization (O)</span>
+			<span class="yk-field__box">
+				<input bind:value={organization} class="yk-field__input" placeholder="(optional)" />
+			</span>
+		</label>
+		<label class="yk-field">
+			<span class="yk-field__label">Country (C)</span>
+			<span class="yk-field__box">
+				<input bind:value={country} class="yk-field__input" placeholder="FR" maxlength="2" />
+			</span>
+		</label>
+		<label class="yk-field">
+			<span class="yk-field__label">Key algorithm</span>
+			<span class="yk-field__box yk-select">
+				<select bind:value={keyAlgorithm} class="yk-field__input yk-select__control">
+					{#each algorithms as [value, label] (value)}
+						<option {value}>{label}</option>
+					{/each}
+				</select>
+				<svg
+					class="yk-select__chevron"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"
+					focusable="false"
+				>
+					<path d="m6 9 6 6 6-6" />
+				</svg>
+			</span>
+		</label>
+		<label class="yk-field">
+			<span class="yk-field__label">Validity (days)</span>
+			<span class="yk-field__box">
+				<input type="number" bind:value={validityDays} min="1" max="7300" class="yk-field__input" />
+			</span>
+		</label>
+		<label class="yk-field">
+			<span class="yk-field__label">Subject Alternative Names (DNS)</span>
+			<span class="yk-field__box">
+				<input
+					bind:value={sansText}
+					class="yk-field__input"
+					placeholder="example.com, www.example.com"
+				/>
+			</span>
 		</label>
 	</div>
 
-	<label class="mt-4 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-		<input
-			type="checkbox"
-			bind:checked={isCa}
-			class="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500/40 dark:border-slate-600"
-		/>
-		Certificate authority (CA), Basic Constraints cA = true
-	</label>
+	<div class="mt-5">
+		<label class="yk-check">
+			<input type="checkbox" bind:checked={isCa} class="yk-check__input" />
+			<span class="yk-check__box" aria-hidden="true">
+				<svg
+					class="yk-check__mark"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="3"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					focusable="false"
+				>
+					<path class="yk-check__tick" d="m5 12 5 5 9-10" />
+				</svg>
+			</span>
+			<span>Certificate authority (CA), Basic Constraints cA = true</span>
+		</label>
+	</div>
 
-	<button
-		type="button"
-		onclick={generate}
-		disabled={loading || !commonName.trim()}
-		class="yk-pressable mt-5 inline-flex items-center gap-2 rounded-lg bg-teal-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-teal-400 dark:text-[color:var(--yk-on-accent)] dark:hover:bg-teal-300"
-	>
-		<Icon name={loading ? 'clock' : 'sparkles'} size={16} />
-		{loading ? 'Generating…' : 'Generate the certificate'}
-	</button>
+	<div class="mt-6">
+		<button
+			type="button"
+			onclick={generate}
+			disabled={loading || !commonName.trim()}
+			class="yk-btn yk-btn--primary"
+		>
+			<span class="yk-btn__icon"><Icon name={loading ? 'clock' : 'sparkles'} size={16} /></span>
+			{loading ? 'Generating…' : 'Generate the certificate'}
+		</button>
+	</div>
 	<p class="mt-2 text-xs text-ink-3">
 		The key pair is generated locally via WebCrypto, the private key never leaves this page.
 	</p>

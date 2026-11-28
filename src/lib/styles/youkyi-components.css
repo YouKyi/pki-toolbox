@@ -1,0 +1,1308 @@
+/* Copied from youkyi-brand v3.0.0, design-system/project/components/bundle.css, blocks: btn, field, card, check, divider, marker, alert, badge, code, codeblock, textarea, select, nav, site-footer, layout, tabs, menu, keyvalue, meta, table, kbd, upload, forced-colors.
+   Do not edit here: run scripts/sync-brand.mjs against a youkyi-brand checkout. */
+/* @block btn */
+/* Bouton · deux variantes. Le principal est l'aplat bleu, un seul par écran ;
+   le secondaire est blanc, avec un contour de contrôle. Sur le bandeau sombre
+   (.yk-btn--on-dark), le principal passe en blanc et le secondaire en contour
+   clair. Trois hauteurs : 44 px (défaut), 36 px, 28 px. Sans variante connue,
+   le bouton prend l'apparence du secondaire. */
+.yk-btn{display:inline-grid;grid-auto-flow:column;align-items:center;justify-content:center;gap:var(--yk-space-2);max-width:100%;min-height:var(--yk-size-control-md);margin:0;padding:0 var(--yk-space-5);border:var(--yk-border-width-hairline) solid var(--yk-border-control);border-radius:var(--yk-radius-md);background:var(--yk-surface);color:var(--yk-text);font-family:var(--yk-font-text);font-size:var(--yk-text-ui);line-height:var(--yk-leading-ui);letter-spacing:var(--yk-tracking-ui);font-weight:var(--yk-weight-medium);text-align:center;text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-user-select:none;user-select:none;transition:transform var(--yk-duration-press) var(--yk-ease-out),background-color var(--yk-duration-hover) var(--yk-ease-out),border-color var(--yk-duration-hover) var(--yk-ease-out),color var(--yk-duration-hover) var(--yk-ease-out)}
+.yk-btn--sm{min-height:var(--yk-size-control-sm);padding:0 var(--yk-space-4);border-radius:var(--yk-radius-sm);font-size:var(--yk-text-small);line-height:var(--yk-leading-small);letter-spacing:var(--yk-tracking-small)}
+.yk-btn--xs{min-height:var(--yk-size-control-xs);padding:0 var(--yk-space-3);gap:var(--yk-space-1);border-radius:var(--yk-radius-sm);font-size:var(--yk-text-small);line-height:var(--yk-leading-small);letter-spacing:var(--yk-tracking-small)}
+.yk-btn--block{display:grid;width:100%}
+/* 36 et 28 px dessinés, 44 px de zone cliquable : une marge invisible au-dessus et
+   au-dessous, et de chaque côté pour un bouton fait d'une icône seule */
+.yk-btn--sm,.yk-btn--xs{position:relative}
+.yk-btn--sm::before,.yk-btn--xs::before{content:"";position:absolute;inset:calc((100% - var(--yk-size-target-min)) / 2) 0}
+.yk-btn--icon.yk-btn--sm::before,.yk-btn--icon.yk-btn--xs::before{inset:calc((100% - var(--yk-size-target-min)) / 2)}
+/* icône seule : un carré, l'icône passe à 20 px en taille normale */
+.yk-btn--icon{width:var(--yk-size-control-md);padding:0}
+.yk-btn--icon.yk-btn--sm{width:var(--yk-size-control-sm)}
+.yk-btn--icon.yk-btn--xs{width:var(--yk-size-control-xs)}
+.yk-btn__icon{display:inline-flex;flex:none}
+.yk-btn__icon svg,.yk-btn__spinner{display:block;width:var(--yk-size-icon-sm);height:var(--yk-size-icon-sm)}
+.yk-btn--icon:not(.yk-btn--sm,.yk-btn--xs) .yk-btn__icon svg{width:var(--yk-size-icon);height:var(--yk-size-icon)}
+/* secondaire : le secondaire est la base de .yk-btn. La règle reste vide ;
+   elle fait exister la classe que plusieurs composants émettent. */
+.yk-btn--secondary{}
+/* principal */
+.yk-btn--primary{border-color:var(--yk-action);background:var(--yk-action);color:var(--yk-on-action);font-weight:var(--yk-weight-semibold)}
+/* sur le bandeau sombre : secondaire en contour clair, principal en blanc */
+.yk-btn--on-dark{border-color:var(--yk-on-dark);background:transparent;color:var(--yk-on-dark)}
+.yk-btn--on-dark.yk-btn--primary{border-color:var(--yk-on-dark);background:var(--yk-on-dark);color:var(--yk-text)}
+/* survol (pointeur fin) et appui : la couleur change, rien d'autre.
+   Secondaire : le contour passe en encre. Principal : le bleu fonce. */
+.yk-btn:active:not(:disabled,[aria-disabled=true],[aria-busy=true]),.yk-btn[data-state=hover],.yk-btn[data-state=active]{border-color:var(--yk-border-strong)}
+.yk-btn--primary:active:not(:disabled,[aria-disabled=true],[aria-busy=true]),.yk-btn--primary[data-state=hover],.yk-btn--primary[data-state=active]{border-color:var(--yk-action-hover);background:var(--yk-action-hover)}
+.yk-btn--on-dark:active:not(:disabled,[aria-disabled=true],[aria-busy=true]),.yk-btn--on-dark[data-state=hover],.yk-btn--on-dark[data-state=active]{border-color:var(--yk-on-dark);background:var(--yk-dark-watermark)}
+.yk-btn--on-dark.yk-btn--primary:active:not(:disabled,[aria-disabled=true],[aria-busy=true]),.yk-btn--on-dark.yk-btn--primary[data-state=hover],.yk-btn--on-dark.yk-btn--primary[data-state=active]{border-color:var(--yk-bg);background:var(--yk-bg)}
+@media (hover:hover) and (pointer:fine){
+.yk-btn:hover:not(:disabled,[aria-disabled=true],[aria-busy=true]){border-color:var(--yk-border-strong)}
+.yk-btn--primary:hover:not(:disabled,[aria-disabled=true],[aria-busy=true]){border-color:var(--yk-action-hover);background:var(--yk-action-hover)}
+.yk-btn--on-dark:hover:not(:disabled,[aria-disabled=true],[aria-busy=true]){border-color:var(--yk-on-dark);background:var(--yk-dark-watermark)}
+.yk-btn--on-dark.yk-btn--primary:hover:not(:disabled,[aria-disabled=true],[aria-busy=true]){border-color:var(--yk-bg);background:var(--yk-bg)}
+}
+/* appui : le bouton descend à 97 % dès que le doigt se pose */
+.yk-btn:active:not(:disabled,[aria-disabled=true],[aria-busy=true]),.yk-btn[data-state=active]{transform:scale(var(--yk-press-scale))}
+/* focus clavier : trait plein de 2 px, décalé de 2 px ; blanc sur le bandeau sombre */
+.yk-btn:focus-visible,.yk-btn[data-state=focus]{outline:var(--yk-border-width-underline) solid var(--yk-focus);outline-offset:2px}
+.yk-btn--on-dark:focus-visible,.yk-btn--on-dark[data-state=focus]{outline-color:var(--yk-on-dark)}
+/* désactivé : gris, sans opacité réduite */
+.yk-btn:disabled,.yk-btn[aria-disabled=true]{border-color:var(--yk-border);background:var(--yk-surface);color:var(--yk-disabled-text);font-weight:var(--yk-weight-medium);cursor:not-allowed}
+.yk-btn--primary:disabled,.yk-btn--primary[aria-disabled=true]{border-color:var(--yk-disabled-bg);background:var(--yk-disabled-bg)}
+.yk-btn--on-dark:disabled,.yk-btn--on-dark[aria-disabled=true]{border-color:var(--yk-disabled-text);background:transparent}
+.yk-btn--on-dark.yk-btn--primary:disabled,.yk-btn--on-dark.yk-btn--primary[aria-disabled=true]{border-color:var(--yk-disabled-bg);background:var(--yk-disabled-bg)}
+/* chargement : les deux faces occupent la même case, le bouton garde donc sa
+   largeur ; seule la face « en cours » reste visible. aria-busy pilote l'état. */
+.yk-btn__face,.yk-btn__busy{grid-area:1/1;display:inline-flex;align-items:center;justify-content:center;gap:inherit}
+.yk-btn[aria-busy=true] .yk-btn__face,.yk-btn:not([aria-busy=true]) .yk-btn__busy{visibility:hidden}
+.yk-btn[aria-busy=true]{cursor:progress}
+.yk-btn__spinner{animation:yk-btn-spin calc(var(--yk-duration-fade) * 4) linear infinite}
+@keyframes yk-btn-spin{to{transform:rotate(360deg)}}
+/* sous 640 px, un libellé trop long passe à la ligne au lieu de déborder */
+@media (max-width:639px){
+.yk-btn{white-space:normal;text-wrap:balance;padding-block:var(--yk-space-2)}
+.yk-btn--xs{padding-block:var(--yk-space-1)}
+}
+/* @endblock */
+
+/* @block field */
+/* Champ · fond blanc, contour de contrôle toujours visible, libellé au-dessus,
+   aide ou message dessous. Un canal, un sens : le bleu dit le focus, le rouge
+   l'erreur, le vert la réussite, et chaque état s'écrit aussi en mots sous le
+   champ. Le cadre (.yk-field, __box, __msg) sert aussi à Select et Textarea. */
+.yk-field{display:flex;flex-direction:column;min-width:0}
+.yk-field__label{margin-bottom:var(--yk-space-2);font-family:var(--yk-font-text);font-size:var(--yk-text-small);line-height:var(--yk-leading-small);letter-spacing:var(--yk-tracking-small);font-weight:var(--yk-weight-medium);color:var(--yk-text)}
+.yk-field__optional{font-weight:var(--yk-weight-regular);color:var(--yk-text-muted)}
+.yk-field__box{position:relative;display:flex;align-items:center;gap:var(--yk-space-2);height:var(--yk-size-control-md);padding:0 var(--yk-space-4);border:var(--yk-border-width-hairline) solid var(--yk-border-control);border-radius:var(--yk-radius-lg);background:var(--yk-surface);color:var(--yk-text);transition:border-color var(--yk-duration-hover) var(--yk-ease-out),outline-color var(--yk-duration-hover) var(--yk-ease-out)}
+.yk-field__input{flex:1;min-width:0;height:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:inherit;font-family:var(--yk-font-text);font-size:var(--yk-text-ui);line-height:var(--yk-leading-ui);letter-spacing:var(--yk-tracking-ui);font-weight:var(--yk-weight-regular)}
+.yk-field__input:focus{outline:none}
+.yk-field__affix{display:inline-flex;flex:none;color:var(--yk-text-subtle)}
+.yk-field__affix svg{display:block;width:var(--yk-size-icon-sm);height:var(--yk-size-icon-sm)}
+/* message : aide en gris, ou état en mots. Toujours présent (zone annoncée par
+   les lecteurs d'écran), il ne prend de place que s'il a un contenu. */
+.yk-field__msg{margin-top:var(--yk-space-2);font-family:var(--yk-font-text);font-size:var(--yk-text-caption);line-height:var(--yk-leading-caption);letter-spacing:var(--yk-tracking-caption);color:var(--yk-text-muted)}
+.yk-field__msg:empty{margin-top:0}
+/* tailles : 36 et 28 px */
+.yk-field--sm .yk-field__box{height:var(--yk-size-control-sm);padding:0 var(--yk-space-3);border-radius:var(--yk-radius-md)}
+.yk-field--xs .yk-field__box{height:var(--yk-size-control-xs);padding:0 var(--yk-space-3);border-radius:var(--yk-radius-sm)}
+.yk-field--xs .yk-field__input{font-size:var(--yk-text-small);line-height:var(--yk-leading-small);letter-spacing:var(--yk-tracking-small)}
+/* survol (pointeur fin) : le contour passe en encre */
+@media (hover:hover) and (pointer:fine){
+.yk-field__box:hover{border-color:var(--yk-border-strong)}
+}
+.yk-field[data-state=hover] .yk-field__box{border-color:var(--yk-border-strong)}
+/* erreur et réussite : contour de 1,5 px, message en couleur et en gras */
+.yk-field--error .yk-field__box{border-width:var(--yk-border-width-strong);border-color:var(--yk-risk)}
+.yk-field--success .yk-field__box{border-width:var(--yk-border-width-strong);border-color:var(--yk-verified)}
+.yk-field--error .yk-field__msg{font-weight:var(--yk-weight-medium);color:var(--yk-risk)}
+.yk-field--success .yk-field__msg{font-weight:var(--yk-weight-medium);color:var(--yk-verified)}
+/* lecture seule : fond papier, filet clair ; le texte reste en encre, se
+   sélectionne, et le champ montre encore son focus */
+.yk-field--readonly .yk-field__box{border-width:var(--yk-border-width-hairline);border-color:var(--yk-border);background:var(--yk-bg)}
+/* focus : contour bleu de 1,5 px et anneau de 3 px. Il l'emporte sur l'erreur,
+   dont le message reste écrit en rouge sous le champ. */
+.yk-field__box:focus-within,.yk-field[data-state=focus] .yk-field__box{border-width:var(--yk-border-width-strong);border-color:var(--yk-action);outline:3px solid var(--yk-focus-field);outline-offset:0}
+/* désactivé : fond papier, filet clair, texte gris */
+.yk-field--disabled .yk-field__box,.yk-field__box:has(> .yk-field__input:disabled){border-width:var(--yk-border-width-hairline);border-color:var(--yk-border);background:var(--yk-bg);color:var(--yk-disabled-text);cursor:not-allowed}
+.yk-field__input:disabled{opacity:1;-webkit-text-fill-color:currentColor;cursor:not-allowed}
+/* au doigt, le texte passe à 16 px : le téléphone ne zoome plus à la saisie */
+@media (pointer:coarse){
+.yk-field__input{font-size:var(--yk-text-body);line-height:var(--yk-leading-body);letter-spacing:var(--yk-tracking-body)}
+}
+/* @endblock */
+
+/* @block card */
+/* Carte : un bloc autonome (une offre, un article, un chiffre clé), jamais une
+   ligne de données. Fond blanc, filet de 1 px, rayon 16, contenu empilé à gauche.
+   La carte mise en avant porte un filet d'action de 1,5 px, une seule par écran ;
+   son retrait intérieur rend le demi-pixel gagné, pour que le texte reste aligné
+   avec celui des cartes voisines. Une carte entière cliquable est un lien : au
+   survol, son contour passe en encre et son titre se souligne. */
+.yk-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--yk-space-3);
+  padding: var(--yk-space-5) var(--yk-space-6);
+  border: var(--yk-border-width-hairline) solid var(--yk-border);
+  border-radius: var(--yk-radius-xl);
+  background: var(--yk-surface);
+  color: var(--yk-text);
+  text-decoration: none;
+  transition: border-color var(--yk-duration-hover) var(--yk-ease-out);
+}
+.yk-card--featured {
+  border: var(--yk-border-width-strong) solid var(--yk-action);
+  padding:
+    calc(var(--yk-space-5) - var(--yk-border-width-strong) + var(--yk-border-width-hairline))
+    calc(var(--yk-space-6) - var(--yk-border-width-strong) + var(--yk-border-width-hairline));
+}
+.yk-card__kicker {
+  font-family: var(--yk-font-mono);
+  font-size: var(--yk-text-label);
+  line-height: var(--yk-leading-label);
+  letter-spacing: var(--yk-tracking-label);
+  text-transform: uppercase;
+  color: var(--yk-text-subtle);
+}
+.yk-card__title {
+  font-size: var(--yk-text-h3);
+  line-height: var(--yk-leading-h3);
+  letter-spacing: var(--yk-tracking-h3);
+  font-weight: var(--yk-weight-semibold);
+  text-wrap: pretty;
+  text-decoration: underline transparent;
+  text-decoration-thickness: var(--yk-border-width-underline);
+  text-underline-offset: .22em;
+  transition: text-decoration-color var(--yk-duration-hover) var(--yk-ease-out);
+}
+.yk-card__text {
+  font-size: var(--yk-text-ui);
+  line-height: var(--yk-leading-ui);
+  letter-spacing: var(--yk-tracking-ui);
+  color: var(--yk-text-muted);
+}
+.yk-card__text > :last-child { margin-bottom: 0; }
+/* le pied (un lien, une mention) descend en bas quand la carte s'étire dans sa rangée */
+.yk-card__footer {
+  margin-top: auto;
+  font-size: var(--yk-text-ui);
+  line-height: var(--yk-leading-ui);
+  letter-spacing: var(--yk-tracking-ui);
+}
+
+/* carte-lien : survol à la souris seulement, ou figé pour la documentation */
+@media (hover: hover) and (pointer: fine) {
+  a.yk-card:hover { border-color: var(--yk-border-strong); }
+  a.yk-card--featured:hover { border-color: var(--yk-action-hover); }
+  a.yk-card:hover .yk-card__title { text-decoration-color: var(--yk-action); }
+}
+.yk-card[data-state="hover"] { border-color: var(--yk-border-strong); }
+.yk-card--featured[data-state="hover"] { border-color: var(--yk-action-hover); }
+.yk-card[data-state="hover"] .yk-card__title { text-decoration-color: var(--yk-action); }
+.yk-card[data-state="focus"] {
+  outline: var(--yk-border-width-underline) solid var(--yk-focus);
+  outline-offset: 2px;
+}
+/* @endblock */
+
+/* @block check */
+/* Case à cocher · l'input natif, invisible, couvre toute la ligne : il porte le
+   clavier, l'annonce et le clic ; la boîte peinte le rend visible. Cochée ou
+   en partie : aplat bleu, coche ou barre blanche. La ligne fait 28 px, 44 px au
+   doigt ; la case s'aligne sur la première ligne du libellé. */
+.yk-check{position:relative;display:inline-flex;align-items:flex-start;gap:var(--yk-space-2);padding-block:calc((var(--yk-size-control-xs) - 1lh) / 2);font-family:var(--yk-font-text);font-size:var(--yk-text-ui);line-height:var(--yk-leading-ui);letter-spacing:var(--yk-tracking-ui);color:var(--yk-text);cursor:pointer;-webkit-user-select:none;user-select:none}
+.yk-check__input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}
+.yk-check__box{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--yk-size-icon);height:var(--yk-size-icon);margin-top:calc((1lh - var(--yk-size-icon)) / 2);border:var(--yk-border-width-hairline) solid var(--yk-border-control);border-radius:var(--yk-radius-xs);background:var(--yk-surface);color:var(--yk-on-action);transition:transform var(--yk-duration-press) var(--yk-ease-out),background-color var(--yk-duration-hover) var(--yk-ease-out),border-color var(--yk-duration-hover) var(--yk-ease-out)}
+.yk-check__mark{display:none;width:calc(var(--yk-size-icon) * .7);height:calc(var(--yk-size-icon) * .7)}
+.yk-check__dash{display:none}
+/* cochée : la coche ; en partie : la barre, jamais une coche à moitié.
+   `indeterminate` est une propriété JS : la classe la remplace en HTML pur. */
+.yk-check__input:is(:checked,:indeterminate)+.yk-check__box,.yk-check--indeterminate .yk-check__box{border-color:var(--yk-action);background:var(--yk-action)}
+.yk-check__input:is(:checked,:indeterminate)+.yk-check__box .yk-check__mark,.yk-check--indeterminate .yk-check__mark{display:block}
+.yk-check__input:indeterminate+.yk-check__box .yk-check__tick,.yk-check--indeterminate .yk-check__tick{display:none}
+.yk-check__input:indeterminate+.yk-check__box .yk-check__dash,.yk-check--indeterminate .yk-check__dash{display:inline}
+/* survol (pointeur fin) : contour en encre, ou bleu plus sombre si cochée */
+@media (hover:hover) and (pointer:fine){
+.yk-check:hover .yk-check__input:enabled+.yk-check__box{border-color:var(--yk-border-strong)}
+.yk-check:hover .yk-check__input:enabled:is(:checked,:indeterminate)+.yk-check__box{border-color:var(--yk-action-hover);background:var(--yk-action-hover)}
+}
+.yk-check[data-state=hover] .yk-check__box{border-color:var(--yk-border-strong)}
+.yk-check[data-state=hover] .yk-check__input:is(:checked,:indeterminate)+.yk-check__box{border-color:var(--yk-action-hover);background:var(--yk-action-hover)}
+.yk-check:active .yk-check__input:enabled+.yk-check__box{transform:scale(var(--yk-press-scale))}
+.yk-check__input:focus-visible+.yk-check__box,.yk-check[data-state=focus] .yk-check__box{outline:var(--yk-border-width-underline) solid var(--yk-focus);outline-offset:2px}
+/* désactivée : papier et filet clair, ou aplat gris si cochée ; libellé gris */
+.yk-check:has(.yk-check__input:disabled){color:var(--yk-disabled-text);cursor:not-allowed}
+.yk-check__input:disabled+.yk-check__box{border-color:var(--yk-border);background:var(--yk-bg)}
+.yk-check__input:disabled:is(:checked,:indeterminate)+.yk-check__box{border-color:var(--yk-disabled-bg);background:var(--yk-disabled-bg);color:var(--yk-disabled-text)}
+@media (pointer:coarse){
+.yk-check{padding-block:calc((var(--yk-size-target-min) - 1lh) / 2)}
+}
+/* @endblock */
+
+/* @block divider */
+/* Séparateur : un filet neutre de 1 px. Avec une étiquette, le filet s'interrompt
+   pour laisser passer un mot en capitales, centré. */
+.yk-divider {
+  display: block;
+  width: 100%;
+  height: 0;
+  margin: 0;
+  border: 0;
+  border-top: var(--yk-border-width-hairline) solid var(--yk-border);
+}
+.yk-divider--labelled {
+  display: flex;
+  align-items: center;
+  gap: var(--yk-space-3);
+  height: auto;
+  border-top: 0;
+}
+.yk-divider__line {
+  flex: 1;
+  border-top: var(--yk-border-width-hairline) solid var(--yk-border);
+}
+.yk-divider__label {
+  flex: none;
+  font-family: var(--yk-font-mono);
+  font-size: var(--yk-text-label);
+  line-height: var(--yk-leading-label);
+  letter-spacing: var(--yk-tracking-label);
+  text-transform: uppercase;
+  color: var(--yk-text-subtle);
+  white-space: nowrap;
+}
+/* @endblock */
+
+/* @block marker */
+/* Marqueur d'état : l'icône d'une alerte ou d'une notification, tracée en trait de 2 px.
+   Trois tons et un neutre. Il accompagne toujours un mot écrit, il ne le remplace pas.
+   Le bleu dit l'information, le rouge le risque, le vert ce qui est vérifié. */
+.yk-marker{display:block;flex:none;width:var(--yk-size-icon);height:var(--yk-size-icon);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.yk-marker--sm{width:var(--yk-size-icon-sm);height:var(--yk-size-icon-sm)}
+.yk-marker--info{color:var(--yk-action)}
+.yk-marker--risk{color:var(--yk-risk)}
+.yk-marker--verified{color:var(--yk-verified)}
+.yk-marker--note{color:var(--yk-text)}
+/* @endblock */
+
+/* @block alert */
+/* Alerte : fond blanc, contour de 1 px dans le ton, une icône, un mot en gras puis le fait.
+   Aucune barre sur le bord gauche, aucun fond teinté. Le contour fait tout le tour.
+   L'encart neutre (« À noter ») complète les trois tons : contour de champ, icône encre. */
+.yk-alert{display:flex;align-items:flex-start;gap:var(--yk-space-3);padding:var(--yk-space-3) var(--yk-space-4);border:var(--yk-border-width-hairline) solid var(--yk-action);border-radius:var(--yk-radius-lg);background:var(--yk-surface);color:var(--yk-text);font-family:var(--yk-font-text);font-size:var(--yk-text-ui);line-height:var(--yk-leading-ui);letter-spacing:var(--yk-tracking-ui)}
+.yk-alert--risk{border-color:var(--yk-risk)}
+.yk-alert--verified{border-color:var(--yk-verified)}
+.yk-alert--note{border-color:var(--yk-border-control)}
+/* l'icône se centre sur la première ligne, même si le texte en compte plusieurs */
+.yk-alert__icon{display:flex;flex:none;align-items:center;height:calc(var(--yk-leading-ui) * 1em)}
+.yk-alert__text{flex:1;min-width:0}
+.yk-alert__title{font-weight:var(--yk-weight-semibold)}
+/* @endblock */
+
+/* @block badge */
+/* Badge : une marque compacte en capitales (environnement, état technique), au
+   gabarit de l'étiquette de sévérité : 24 px, rayon 6, IBM Plex Mono 11.
+   Le mot porte toujours l'information ; le contour ou l'aplat ne fait que la
+   confirmer. Tons : neutre, information, vérifié, risque. L'aplat (`--solid`)
+   est réservé au neutre, au vérifié et au risque : le bleu plein reste l'action. */
+.yk-badge {
+  display: inline-flex;
+  align-items: center;
+  height: var(--yk-size-badge);
+  padding: 0 var(--yk-space-2);
+  border: var(--yk-border-width-strong) solid var(--yk-border-control);
+  border-radius: var(--yk-radius-xs);
+  background: transparent;
+  color: var(--yk-text-muted);
+  font-family: var(--yk-font-mono);
+  font-size: var(--yk-text-label);
+  line-height: var(--yk-leading-label);
+  letter-spacing: var(--yk-tracking-label);
+  font-weight: var(--yk-weight-medium);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.yk-badge--info { border-color: var(--yk-action-tint); background: var(--yk-action-tint); color: var(--yk-action); }
+.yk-badge--verified { border-color: var(--yk-verified); color: var(--yk-verified); }
+.yk-badge--risk { border-color: var(--yk-risk); color: var(--yk-risk); }
+.yk-badge--solid { border-color: var(--yk-selected); background: var(--yk-selected); color: var(--yk-on-selected); }
+.yk-badge--verified.yk-badge--solid { border-color: var(--yk-verified); background: var(--yk-verified); color: var(--yk-on-verified); }
+.yk-badge--risk.yk-badge--solid { border-color: var(--yk-risk); background: var(--yk-risk); color: var(--yk-on-risk); }
+/* @endblock */
+
+/* @block code */
+/* Code en ligne : IBM Plex Mono à 92 % du texte qui l'entoure, sans fond ni
+   filet. Il ne se coupe pas : `sshd -T` coupé au tiret devient une autre
+   commande. Au-delà d'une quarantaine de caractères, passer au bloc de code.
+   Sous 640 px, il revient à la ligne plutôt que de faire déborder la page. */
+.yk-code,
+.yk-prose :not(pre) > code {
+  font-family: var(--yk-font-mono);
+  font-size: .92em;
+  white-space: nowrap;
+}
+@media (max-width: 639px) {
+  .yk-code,
+  .yk-prose :not(pre) > code { white-space: normal; overflow-wrap: anywhere; }
+}
+/* @endblock */
+
+/* @block codeblock */
+/* Bloc de code : un extrait (fichier, sortie de commande, correction) sur fond
+   encre, rayon 12, IBM Plex Mono 13. Le nom du fichier au-dessus, séparé par un
+   filet ; le commentaire en gris clair. Aucune autre coloration : une ligne se
+   signale par un signe écrit dans la marge (`+` ajout, `−` retrait, `›` ligne
+   pointée) et par la graisse ; une ligne retirée passe en gris clair.
+   Le fond s'imprime tel quel. */
+.yk-codeblock {
+  margin: 0;
+  border-radius: var(--yk-radius-md);
+  background: var(--yk-code-bg);
+  color: var(--yk-code-text);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.yk-codeblock__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--yk-space-3);
+  padding: var(--yk-space-2) var(--yk-space-4);
+  border-bottom: var(--yk-border-width-hairline) solid var(--yk-text-muted);
+}
+.yk-codeblock__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--yk-font-mono);
+  font-size: var(--yk-text-caption);
+  line-height: var(--yk-leading-caption);
+  letter-spacing: var(--yk-tracking-caption);
+  color: var(--yk-code-muted);
+}
+.yk-codeblock__lang {
+  flex: none;
+  font-family: var(--yk-font-mono);
+  font-size: var(--yk-text-label);
+  line-height: var(--yk-leading-label);
+  letter-spacing: var(--yk-tracking-label);
+  text-transform: uppercase;
+  color: var(--yk-code-muted);
+}
+.yk-codeblock__body {
+  margin: 0;
+  padding: var(--yk-space-3) 0;
+  overflow-x: auto;
+  font-family: var(--yk-font-mono);
+  font-size: var(--yk-text-code);
+  line-height: var(--yk-leading-code);
+  letter-spacing: var(--yk-tracking-code);
+  font-variant-numeric: tabular-nums;
+}
+.yk-codeblock__body code { display: block; min-width: max-content; font: inherit; color: inherit; }
+.yk-codeblock__line { display: flex; padding-right: var(--yk-space-4); }
+.yk-codeblock__ln {
+  flex: none;
+  min-width: 4ch;
+  padding: 0 var(--yk-space-2) 0 var(--yk-space-4);
+  text-align: right;
+  color: var(--yk-code-muted);
+  user-select: none;
+}
+.yk-codeblock__sign { flex: none; width: 2ch; text-align: center; color: var(--yk-code-muted); user-select: none; }
+.yk-codeblock__text { flex: 1; padding-left: var(--yk-space-1); white-space: pre; }
+/* sans numéros ni signes, le texte reprend la marge du bloc */
+.yk-codeblock__text:first-child { padding-left: var(--yk-space-4); }
+.yk-codeblock__line--comment .yk-codeblock__text { color: var(--yk-code-muted); }
+.yk-codeblock__line--add .yk-codeblock__text,
+.yk-codeblock__line--mark .yk-codeblock__text { font-weight: var(--yk-weight-medium); }
+.yk-codeblock__line--add :is(.yk-codeblock__ln, .yk-codeblock__sign),
+.yk-codeblock__line--mark :is(.yk-codeblock__ln, .yk-codeblock__sign) { color: var(--yk-code-text); font-weight: var(--yk-weight-medium); }
+.yk-codeblock__line--del .yk-codeblock__text { color: var(--yk-code-muted); }
+/* le corps défile au clavier : le contour de focus entoure tout le bloc */
+.yk-codeblock__body:focus-visible { outline: none; }
+.yk-codeblock:has(> .yk-codeblock__body:focus-visible) {
+  outline: var(--yk-border-width-underline) solid var(--yk-focus);
+  outline-offset: 2px;
+}
+/* @endblock */
+
+/* @block textarea */
+/* Zone de texte · le cadre du champ (.yk-field), en plusieurs lignes. Elle
+   s'ouvre sur cinq lignes et grandit avec le texte jusqu'à huit, puis défile.
+   Sans prise en charge de field-sizing, elle se redimensionne à la main.
+   Le compteur, en IBM Plex Mono, ne s'affiche que s'il y a une limite. */
+.yk-textarea{height:auto;align-items:stretch;padding:var(--yk-space-3) var(--yk-space-4)}
+.yk-textarea__control{display:block;height:auto;min-height:5lh;max-height:8lh;field-sizing:content;overflow-y:auto;resize:vertical}
+@supports (field-sizing:content){
+.yk-textarea__control{resize:none}
+}
+.yk-textarea__foot{display:flex;align-items:baseline;justify-content:space-between;gap:var(--yk-space-4)}
+.yk-textarea__count{flex:none;margin-top:var(--yk-space-2);margin-left:auto;font-family:var(--yk-font-mono);font-size:var(--yk-text-caption);line-height:var(--yk-leading-caption);letter-spacing:var(--yk-tracking-caption);font-variant-numeric:tabular-nums;color:var(--yk-text-muted)}
+/* @endblock */
+
+/* @block select */
+/* Liste déroulante · l'élément natif <select>, habillé du cadre du champ
+   (.yk-field). Le select occupe toute la boîte, chevron compris : un clic
+   n'importe où l'ouvre. La liste ouverte reste celle du système, qui sait
+   le clavier, le doigt et les lecteurs d'écran. */
+.yk-field__box.yk-select{padding:0}
+.yk-select__control{-webkit-appearance:none;appearance:none;padding:0 calc(var(--yk-space-3) + var(--yk-size-icon) + var(--yk-space-2)) 0 var(--yk-space-4);text-overflow:ellipsis;cursor:pointer}
+.yk-select__control option{color:var(--yk-text)}
+/* tant que rien n'est choisi, l'invite reste en gris */
+.yk-select__control:has(option[value=""]:checked){color:var(--yk-text-subtle)}
+.yk-select__chevron{position:absolute;top:50%;right:var(--yk-space-3);width:var(--yk-size-icon);height:var(--yk-size-icon);margin-top:calc(var(--yk-size-icon) / -2);color:var(--yk-text);pointer-events:none}
+.yk-field--sm .yk-select__control{padding-left:var(--yk-space-3)}
+.yk-field--xs .yk-select__control{padding:0 calc(var(--yk-space-2) + var(--yk-size-icon-sm) + var(--yk-space-1)) 0 var(--yk-space-3)}
+.yk-field--xs .yk-select__chevron{right:var(--yk-space-2);width:var(--yk-size-icon-sm);height:var(--yk-size-icon-sm);margin-top:calc(var(--yk-size-icon-sm) / -2)}
+.yk-select__control:disabled{cursor:not-allowed}
+.yk-field--disabled .yk-select__chevron,.yk-select:has(> .yk-select__control:disabled) .yk-select__chevron{color:var(--yk-disabled-text)}
+/* @endblock */
+
+/* @block nav */
+/* Barre du site · du texte posé sur le fond de la page : le nom à gauche, les
+   liens à droite. Ni fond propre, ni cadre, ni pastille autour du menu.
+   La page ouverte est en gras et en bleu, sur une pastille bleu pâle ;
+   « Contact » est le seul lien souligné en bleu. Sous 640 px, ou avec `--compact`, les liens se
+   replient derrière le bouton « Menu » (bouton secondaire de 44 px) : son
+   `aria-expanded` commande l'affichage de la liste, qui s'ouvre sous la barre,
+   dans le flux, un lien par ligne. */
+.yk-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:var(--yk-space-6);min-height:var(--yk-size-control-md)}
+.yk-nav__brand{display:inline-flex;align-items:center;min-height:var(--yk-size-target-min);color:var(--yk-text);text-decoration:none}
+.yk-nav__toggle{display:none}
+.yk-nav__list{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--yk-space-6);margin:0;padding:0;list-style:none}
+.yk-nav__link{display:inline-flex;align-items:center;min-height:var(--yk-size-target-min);font-family:var(--yk-font-text);font-size:var(--yk-text-ui);line-height:var(--yk-leading-ui);letter-spacing:var(--yk-tracking-ui);font-weight:var(--yk-weight-medium);color:var(--yk-text);text-decoration:none;text-decoration-thickness:var(--yk-border-width-underline);transition:color var(--yk-duration-hover) var(--yk-ease-out)}
+/* Contact : le soulignement bleu des liens. La page ouverte : gras, pastille bleu
+   pâle, le même signe que le lien courant de la barre latérale. */
+.yk-nav__link--contact{text-decoration-line:underline;text-decoration-color:var(--yk-action);text-underline-offset:var(--yk-space-1)}
+.yk-nav__link[aria-current=page]{min-height:var(--yk-size-control-sm);padding:0 var(--yk-space-3);border-radius:var(--yk-radius-sm);background:var(--yk-action-tint);color:var(--yk-action);font-weight:var(--yk-weight-semibold)}
+/* survol : la couleur change, rien ne bouge */
+@media (hover:hover) and (pointer:fine){.yk-nav__link:hover{color:var(--yk-action)}}
+.yk-nav__link[data-state=hover]{color:var(--yk-action)}
+.yk-nav__brand:focus-visible,.yk-nav__link:focus-visible,.yk-nav__link[data-state=focus]{outline:var(--yk-border-width-underline) solid var(--yk-focus);outline-offset:2px}
+/* repli · sous 640 px */
+@media (max-width:639px){
+.yk-nav__toggle{display:inline-grid}
+.yk-nav__list{display:none;flex-basis:100%;flex-direction:column;align-items:stretch;margin-top:var(--yk-space-2);border-top:var(--yk-border-width-hairline) solid var(--yk-border)}
+.yk-nav__toggle[aria-expanded=true]+.yk-nav__list{display:flex}
+.yk-nav__link{display:flex;border-bottom:var(--yk-border-width-hairline) solid var(--yk-border)}
+}
+/* repli · forcé, pour une colonne étroite ou la documentation */
+.yk-nav--compact .yk-nav__toggle{display:inline-grid}
+.yk-nav--compact .yk-nav__list{display:none;flex-basis:100%;flex-direction:column;align-items:stretch;margin-top:var(--yk-space-2);border-top:var(--yk-border-width-hairline) solid var(--yk-border)}
+.yk-nav--compact .yk-nav__toggle[aria-expanded=true]+.yk-nav__list{display:flex}
+.yk-nav--compact .yk-nav__link{display:flex;border-bottom:var(--yk-border-width-hairline) solid var(--yk-border)}
+/* @endblock */
+
+/* @block site-footer */
+/* Pied de site · clair, sur le fond de la page, ouvert par un filet. Le nom,
+   une ligne qui décrit le métier (pas de slogan), des colonnes de liens, puis
+   la mention légale en IBM Plex Mono. Au survol, la couleur change, rien ne
+   bouge. Au doigt, chaque lien mesure 44 px de haut. */
+.yk-site-footer{border-top:var(--yk-border-width-hairline) solid var(--yk-border)}
+.yk-site-footer__top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--yk-space-10) var(--yk-space-12);padding:var(--yk-space-12) 0 var(--yk-space-8)}
+.yk-site-footer__brand{max-width:22em}
+.yk-site-footer__baseline{margin:var(--yk-space-4) 0 0;font-size:var(--yk-text-ui);line-height:var(--yk-leading-ui);letter-spacing:var(--yk-tracking-ui);color:var(--yk-text-muted)}
+.yk-site-footer__cols{display:flex;flex-wrap:wrap;gap:var(--yk-space-8) var(--yk-space-12)}
+.yk-site-footer__col-title{margin-bottom:var(--yk-space-3)}
+.yk-site-footer__links{display:flex;flex-direction:column;align-items:flex-start;gap:var(--yk-space-2);margin:0;padding:0;list-style:none}
+.yk-site-footer__link{font-size:var(--yk-text-ui);line-height:var(--yk-leading-ui);letter-spacing:var(--yk-tracking-ui);color:var(--yk-text-muted);text-decoration:none;transition:color var(--yk-duration-hover) var(--yk-ease-out)}
+@media (hover:hover) and (pointer:fine){.yk-site-footer__link:hover{color:var(--yk-action)}}
+.yk-site-footer__link[data-state=hover]{color:var(--yk-action)}
+.yk-site-footer__link:focus-visible,.yk-site-footer__link[data-state=focus]{outline:var(--yk-border-width-underline) solid var(--yk-focus);outline-offset:2px}
+@media (pointer:coarse){.yk-site-footer__links{gap:0}.yk-site-footer__link{display:inline-flex;align-items:center;min-height:var(--yk-size-target-min)}}
+.yk-site-footer__legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--yk-space-2) var(--yk-space-4);padding:var(--yk-space-4) 0 var(--yk-space-10);border-top:var(--yk-border-width-hairline) solid var(--yk-border);font-family:var(--yk-font-mono);font-size:var(--yk-text-code);line-height:var(--yk-leading-code);letter-spacing:var(--yk-tracking-code);color:var(--yk-text-subtle)}
+/* @endblock */
+
+/* @block layout */
+/* Mise en page · ce qui n'appartient à aucun composant : le cadre d'une page
+   (lien d'évitement, en-tête, introduction, colonne de lecture), le rythme
+   vertical des sections et les grilles. Ces règles placent les composants,
+   elles ne les redessinent pas. Le cadre horizontal reste `.yk-container`.
+   Ruptures à 640 et 1024 px ; tout tient à 360 px sans défilement de côté. */
+
+/* Lien d'évitement : le premier arrêt de tabulation de chaque page. Caché
+   jusqu'au focus ; il s'affiche alors en haut à gauche, comme un élément qui
+   flotte : surface blanche, filet encre. Composant `SkipLink` (`.yk-skip`),
+   même dessin ; `data-state="focus"` le fige visible pour la documentation. */
+.yk-page__skip,
+.yk-skip {
+  position: absolute;
+  top: var(--yk-space-3);
+  left: var(--yk-space-3);
+  z-index: var(--yk-z-tooltip);
+  padding: var(--yk-space-3) var(--yk-space-4);
+  border: var(--yk-border-width-hairline) solid var(--yk-border-strong);
+  border-radius: var(--yk-radius-md);
+  background: var(--yk-surface);
+  color: var(--yk-text);
+  font-size: var(--yk-text-ui);
+  line-height: var(--yk-leading-ui);
+  letter-spacing: var(--yk-tracking-ui);
+  font-weight: var(--yk-weight-medium);
+  text-decoration: none;
+}
+.yk-page__skip:not(:focus):not([data-state="focus"]),
+.yk-skip:not(:focus):not([data-state="focus"]) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* En-tête du site : la barre posée sur le fond, sans cadre. */
+.yk-page__header { padding-top: var(--yk-space-6); }
+
+/* Introduction d'une page intérieure : fil d'Ariane, étiquette, titre, chapeau. */
+.yk-page__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--yk-space-3);
+  padding: var(--yk-space-10) 0 var(--yk-space-12);
+}
+.yk-page__intro > * { margin: 0; }
+.yk-page__intro > .yk-breadcrumbs { margin-bottom: var(--yk-space-5); }
+.yk-page__lead {
+  max-width: 38em;
+  font-size: var(--yk-text-lead);
+  line-height: var(--yk-leading-lead);
+  letter-spacing: var(--yk-tracking-lead);
+  color: var(--yk-text-muted);
+  text-wrap: pretty;
+}
+
+/* Auteur d'un article : l'avatar, le nom, le métier. */
+.yk-page__byline {
+  display: flex;
+  align-items: center;
+  gap: var(--yk-space-3);
+  margin-top: var(--yk-space-3);
+}
+.yk-page__byline > * { margin: 0; }
+.yk-page__byline-name {
+  display: block;
+  font-size: var(--yk-text-ui);
+  line-height: var(--yk-leading-ui);
+  letter-spacing: var(--yk-tracking-ui);
+  font-weight: var(--yk-weight-medium);
+}
+.yk-page__byline-role {
+  display: block;
+  font-size: var(--yk-text-small);
+  line-height: var(--yk-leading-small);
+  letter-spacing: var(--yk-tracking-small);
+  color: var(--yk-text-muted);
+}
+
+/* Feuille de document (`.yk-doc`) : centrée sur la page à l'écran. */
+.yk-page__sheet { margin-inline: auto; }
+
+/* Colonne de lecture : la mesure du texte courant, centrée dans le cadre. */
+.yk-page__column {
+  max-width: 68ch;
+  margin-inline: auto;
+}
+.yk-page__column .yk-prose { max-width: none; }
+/* bloc de code, terminal, encart : leur marge nulle l'emporte sur celle de la
+   prose ; la colonne leur rend l'espace d'un paragraphe */
+.yk-page__column .yk-prose > :is(div, figure) { margin: 0 0 var(--yk-space-4); }
+.yk-page__column .yk-prose > :is(div, figure):last-child { margin-bottom: 0; }
+
+/* Section : le rythme vertical. L'espace sépare les sections, pas un filet.
+   La première section après le haut de page profite déjà de son retrait. */
+.yk-section { padding-bottom: var(--yk-space-16); }
+.yk-section__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--yk-space-3);
+  max-width: 38em;
+  margin-bottom: var(--yk-space-8);
+}
+.yk-section__head > * { margin: 0; }
+.yk-section__lead {
+  font-size: var(--yk-text-lead);
+  line-height: var(--yk-leading-lead);
+  letter-spacing: var(--yk-tracking-lead);
+  color: var(--yk-text-muted);
+  text-wrap: pretty;
+}
+.yk-section__more {
+  margin: var(--yk-space-6) 0 0;
+  font-size: var(--yk-text-ui);
+  line-height: var(--yk-leading-ui);
+  letter-spacing: var(--yk-tracking-ui);
+  font-weight: var(--yk-weight-medium);
+}
+/* Bloc titré dans une colonne : un titre de niveau 2, puis son contenu. */
+.yk-section__block > h2 { margin: 0 0 var(--yk-space-5); }
+
+/* Grilles. Trois colonnes de cartes, deux entre 640 et 1024 px, une dessous. */
+.yk-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--yk-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* une carte par élément de liste : elle prend la hauteur de sa rangée */
+.yk-grid > li { display: grid; min-width: 0; }
+/* colonnes de texte sans cadre, chacune ouverte par un filet, comme les
+   arguments du haut de page : un titre de niveau 3, puis une ou deux phrases */
+.yk-grid--ruled { column-gap: var(--yk-space-8); }
+.yk-grid--ruled > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--yk-space-2);
+  padding-top: var(--yk-space-5);
+  border-top: var(--yk-border-width-hairline) solid var(--yk-border);
+}
+.yk-grid--ruled > li > * { margin: 0; }
+.yk-grid--ruled p {
+  font-size: var(--yk-text-ui);
+  line-height: var(--yk-leading-ui);
+  letter-spacing: var(--yk-tracking-ui);
+  color: var(--yk-text-muted);
+}
+/* autant de colonnes de 192 px au moins que la largeur en tient : des
+   chiffres clés dans une feuille de document, à l'écran comme sur A4 */
+.yk-grid--fit { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--yk-space-16) * 3)), 1fr)); }
+@media (min-width: 640px) {
+  .yk-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .yk-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* Contenu et encart : l'encart vient d'abord dans le code et se lit d'abord sur
+   téléphone ; à partir de 1024 px, il passe dans la colonne de droite (un tiers)
+   et reste en vue pendant la lecture. */
+.yk-grid--aside { gap: var(--yk-space-12); align-items: start; }
+.yk-grid__main,
+.yk-grid__aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--yk-space-12);
+  min-width: 0;
+}
+.yk-grid__aside { gap: var(--yk-space-5); }
+@media (min-width: 1024px) {
+  .yk-grid--aside { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .yk-grid--aside > .yk-grid__main { grid-column: 1; grid-row: 1; }
+  .yk-grid--aside > .yk-grid__aside {
+    position: sticky;
+    top: var(--yk-space-6);
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+/* Sous 640 px : des marges et des respirations plus courtes. */
+@media (max-width: 639px) {
+  .yk-page__header { padding-top: var(--yk-space-4); }
+  .yk-page__intro { padding: var(--yk-space-6) 0 var(--yk-space-8); }
+  .yk-page__intro > .yk-breadcrumbs { margin-bottom: var(--yk-space-2); }
+  .yk-section { padding-bottom: var(--yk-space-12); }
+  .yk-section__head { margin-bottom: var(--yk-space-6); }
+  .yk-grid__main { gap: var(--yk-space-10); }
+}
+
+/* Papier : les grilles s'empilent, rien ne reste en place. */
+@media print {
+  .yk-page__skip, .yk-skip { display: none; }
+  .yk-grid--aside > .yk-grid__aside { position: static; }
+}
+/* @endblock */
+
+/* @block tabs */
+/* Onglets · une rangée de libellés posée sur un filet. L'onglet ouvert est en
+   gras, souligné en bleu de 2 px : le trait recouvre le filet au lieu de s'y
+   ajouter. Là où il n'y a pas de filet (barre du site, barre latérale,
+   sommaire), la page ouverte porte une pastille bleu pâle. Chaque
+   onglet réserve la largeur de son libellé en gras (`__ghost`, invisible) :
+   rien ne bouge quand on change d'onglet. Deux à quatre libellés courts ; si la
+   place manque, la rangée passe à la ligne plutôt que de déborder. */
+.yk-tabs__list{display:flex;flex-wrap:wrap;column-gap:var(--yk-space-6);border-bottom:var(--yk-border-width-hairline) solid var(--yk-border)}
+.yk-tabs__tab{display:inline-grid;align-items:center;justify-items:center;height:var(--yk-size-control-md);margin-bottom:calc(var(--yk-border-width-hairline) * -1);padding:0 var(--yk-space-1);border:0;border-bottom:var(--yk-border-width-underline) solid transparent;background:none;color:var(--yk-text-muted);font-family:var(--yk-font-text);font-size:var(--yk-text-ui);line-height:var(--yk-leading-ui);letter-spacing:var(--yk-tracking-ui);font-weight:var(--yk-weight-regular);white-space:nowrap;cursor:pointer;transition:color var(--yk-duration-hover) var(--yk-ease-out)}
+.yk-tabs__tab>*{grid-area:1/1}
+.yk-tabs__ghost{visibility:hidden;font-weight:var(--yk-weight-semibold)}
+@media (hover:hover) and (pointer:fine){.yk-tabs__tab:hover{color:var(--yk-text)}}
+.yk-tabs__tab[data-state=hover]{color:var(--yk-text)}
+.yk-tabs__tab[aria-selected=true]{border-bottom-color:var(--yk-action);color:var(--yk-text);font-weight:var(--yk-weight-semibold)}
+.yk-tabs__tab:focus-visible,.yk-tabs__tab[data-state=focus]{outline:var(--yk-border-width-underline) solid var(--yk-focus);outline-offset:2px}
+.yk-tabs__panel{padding:var(--yk-space-4) var(--yk-space-1) 0;font-size:var(--yk-text-ui);line-height:var(--yk-leading-ui);letter-spacing:var(--yk-tracking-ui)}
+.yk-tabs__panel:focus-visible{outline:var(--yk-border-width-underline) solid var(--yk-focus);outline-offset:2px}
+/* @endblock */
+
+/* @block menu */
+/* Menu d'actions · ouvert par un bouton (`.yk-btn` et son chevron), il propose
+   des actions sur un objet : un hôte, un certificat, une règle. Blanc, filet
+   encre, rayon de 12 px, aucune ombre. Un élément par ligne : icône
+   facultative, libellé, raccourci en IBM Plex Mono. Le séparateur est un filet
+   clair ; l'action destructive est en rouge et vient en dernier. Ouvert au
+   pointeur, le menu part de son bouton, de 97 % à 100 %, en 180 ms ; ouvert au
+   clavier, il paraît d'un coup ; il se ferme toujours d'un coup. La position
+   est en CSS seul : `placement` choisit le côté et l'alignement, sans
+   détection des bords. L'attribut natif `popover` n'entre pas dans le socle
+   de navigateurs (Safari 16.4, Firefox 121). */
+.yk-menu{position:relative;display:inline-flex;vertical-align:middle}
+.yk-menu__chevron{display:block;width:var(--yk-size-icon-sm);height:var(--yk-size-icon-sm);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--yk-duration-popover) var(--yk-ease-out)}
+.yk-menu__trigger[aria-expanded=true] .yk-menu__chevron{transform:rotate(180deg)}
+.yk-menu__list{position:absolute;z-index:var(--yk-z-dropdown);width:max-content;min-width:var(--yk-size-panel-sm);max-width:min(var(--yk-size-panel-md), calc(100vw - 2 * var(--yk-space-4)));max-height:min(var(--yk-size-scroll-max), 70vh);margin:0;padding:var(--yk-space-1);overflow-y:auto;overscroll-behavior:contain;border:var(--yk-border-width-hairline) solid var(--yk-border-strong);border-radius:var(--yk-radius-md);background:var(--yk-surface);color:var(--yk-text);font-family:var(--yk-font-text);font-size:var(--yk-text-ui);line-height:var(--yk-leading-ui);letter-spacing:var(--yk-tracking-ui);font-weight:var(--yk-weight-regular);text-align:start;white-space:normal;opacity:0;visibility:hidden;transform:scale(.97)}
+/* ouvert : seule l'ouverture transite, la fermeture est immédiate */
+.yk-menu[data-open] .yk-menu__list{opacity:1;visibility:visible;transform:none;transition:opacity var(--yk-duration-popover) var(--yk-ease-out),transform var(--yk-duration-popover) var(--yk-ease-out)}
+.yk-menu[data-instant] .yk-menu__list,.yk-menu[data-instant] .yk-menu__chevron{transition:none}
+.yk-menu--bottom-start .yk-menu__list{top:calc(100% + var(--yk-space-1));left:0;transform-origin:top left}
+.yk-menu--bottom-end .yk-menu__list{top:calc(100% + var(--yk-space-1));right:0;transform-origin:top right}
+.yk-menu--top-start .yk-menu__list{bottom:calc(100% + var(--yk-space-1));left:0;transform-origin:bottom left}
+.yk-menu--top-end .yk-menu__list{bottom:calc(100% + var(--yk-space-1));right:0;transform-origin:bottom right}
+/* élément : 36 px au pointeur fin, 44 px au doigt */
+.yk-menu__item{position:relative;display:flex;align-items:center;gap:var(--yk-space-3);width:100%;min-height:var(--yk-size-control-sm);margin:0;padding:var(--yk-space-1) var(--yk-space-3);border:0;border-radius:var(--yk-radius-sm);background:transparent;color:var(--yk-text);font:inherit;letter-spacing:inherit;text-align:start;text-decoration:none;cursor:pointer;-webkit-user-select:none;user-select:none;transition:background-color var(--yk-duration-hover) var(--yk-ease-out),transform var(--yk-duration-press) var(--yk-ease-out)}
+@media (pointer:coarse){.yk-menu__item{min-height:var(--yk-size-control-md)}}
+.yk-menu__icon{display:inline-flex;flex:none;color:var(--yk-text-muted)}
+.yk-menu__icon svg{display:block;width:var(--yk-size-icon-sm);height:var(--yk-size-icon-sm)}
+.yk-menu__label{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.yk-menu__kbd{flex:none;margin-left:auto;padding-left:var(--yk-space-4);font-family:var(--yk-font-mono);font-size:var(--yk-text-code);line-height:var(--yk-leading-code);letter-spacing:var(--yk-tracking-code);color:var(--yk-text-subtle);white-space:nowrap}
+/* survol (pointeur fin) : teinte papier ; focus clavier : la même teinte et le
+   contour bleu, tracé à l'intérieur pour ne pas mordre sur la ligne voisine */
+@media (hover:hover) and (pointer:fine){.yk-menu__item:hover:not([aria-disabled=true]){background:var(--yk-bg)}}
+.yk-menu__item[data-state=hover]{background:var(--yk-bg)}
+.yk-menu__item:focus-visible,.yk-menu__item[data-state=focus]{background:var(--yk-bg);outline:var(--yk-border-width-underline) solid var(--yk-focus);outline-offset:calc(var(--yk-border-width-underline) * -1)}
+.yk-menu__item:active:not([aria-disabled=true]),.yk-menu__item[data-state=active]{background:var(--yk-bg);transform:scale(var(--yk-press-scale))}
+/* destructif : le mot en rouge, l'icône aussi */
+.yk-menu__item--risk,.yk-menu__item--risk .yk-menu__icon{color:var(--yk-risk)}
+/* désactivé : gris, sans teinte au survol ; il reste atteignable aux flèches */
+.yk-menu__item[aria-disabled=true],.yk-menu__item[aria-disabled=true] .yk-menu__icon,.yk-menu__item[aria-disabled=true] .yk-menu__kbd{color:var(--yk-disabled-text);cursor:not-allowed}
+.yk-menu__sep{height:0;margin:var(--yk-space-1) calc(var(--yk-space-1) * -1);border:0;border-top:var(--yk-border-width-hairline) solid var(--yk-border)}
+/* mouvement réduit : la base ne laisse transiter que l'opacité */
+/* @endblock */
+
+/* @block keyvalue */
+/* Liste clé · valeur · la fiche d'un hôte, d'un certificat. En lignes, elle
+   reprend `.yk-meta` telle quelle (filet encre à l'ouverture et à la
+   fermeture, clé en étiquette mono) ; elle n'ajoute que la copie d'une valeur
+   et une disposition en colonnes pour un résumé en tête de page.
+   Copier : un bouton discret de 24 px, qui ne grandit pas la ligne ; son mot
+   dit l'état (« Copier », « Copié », « Échec »), l'icône le double. */
+.yk-kv__val { display: flex; align-items: flex-start; gap: var(--yk-space-3); }
+.yk-kv__text { flex: 1 1 auto; min-width: 0; }
+
+.yk-kv__copy {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--yk-space-1);
+  height: var(--yk-size-badge);
+  /* le bouton se centre sur la première ligne de la valeur (texte de 15 px)
+     sans grandir la ligne */
+  margin-block: calc((var(--yk-text-ui) * var(--yk-leading-ui) - var(--yk-size-badge)) / 2);
+  padding: 0 var(--yk-space-2);
+  border: var(--yk-border-width-hairline) solid transparent;
+  border-radius: var(--yk-radius-xs);
+  background: none;
+  font-family: var(--yk-font-text);
+  font-size: var(--yk-text-small);
+  line-height: var(--yk-leading-small);
+  letter-spacing: var(--yk-tracking-small);
+  font-weight: var(--yk-weight-medium);
+  color: var(--yk-text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--yk-duration-press) var(--yk-ease-out), border-color var(--yk-duration-hover) var(--yk-ease-out), color var(--yk-duration-hover) var(--yk-ease-out);
+}
+/* cible de 44 px au doigt, sans grandir le bouton */
+.yk-kv__copy::after { content: ""; position: absolute; inset: calc((var(--yk-size-badge) - var(--yk-size-target-min)) / 2) calc(var(--yk-space-1) * -1); }
+.yk-kv__icon { flex: none; width: var(--yk-size-icon-sm); height: var(--yk-size-icon-sm); }
+@media (hover: hover) and (pointer: fine) {
+  .yk-kv__copy:hover { border-color: var(--yk-border-control); color: var(--yk-text); }
+}
+.yk-kv__copy[data-state="hover"] { border-color: var(--yk-border-control); color: var(--yk-text); }
+.yk-kv__copy:active,
+.yk-kv__copy[data-state="active"] { transform: scale(var(--yk-press-scale)); }
+.yk-kv__copy[data-state="focus"] { outline: var(--yk-border-width-underline) solid var(--yk-focus); outline-offset: 2px; }
+/* copiée : le mot passe en encre ; échec : en rouge, la valeur est sélectionnée */
+.yk-kv__copy[data-copy="done"] { color: var(--yk-text); }
+.yk-kv__copy[data-copy="error"] { color: var(--yk-risk); }
+
+/* colonnes · un résumé : la clé au-dessus de sa valeur, autant de colonnes
+   de 256 px que la largeur en tient ; le bouton de copie suit la valeur */
+.yk-kv--columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--yk-space-16) * 4)), 1fr));
+  gap: var(--yk-space-4) var(--yk-space-6);
+  margin: 0;
+}
+.yk-kv__item { display: flex; flex-direction: column; gap: var(--yk-space-1); min-width: 0; }
+.yk-kv--columns :is(.yk-meta__key, .yk-meta__val) { padding: 0; border: none; }
+.yk-kv--columns .yk-kv__text { flex-grow: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .yk-kv__copy:active,
+  .yk-kv__copy[data-state="active"] { transform: none; }
+}
+/* @endblock */
+
+/* @block meta */
+/* Paires clé · valeur d'un livrable (couverture, fiche d'un constat), comme
+   un tableau de papier : un filet encre ouvre et ferme la liste, des filets
+   clairs séparent les lignes. La clé est une étiquette mono ; la valeur est du
+   texte, ou une donnée en mono. Sous 640 px, la clé passe au-dessus de sa
+   valeur. */
+.yk-meta {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  margin: 0;
+  border-bottom: var(--yk-border-width-hairline) solid var(--yk-border-strong);
+}
+.yk-meta__key,
+.yk-meta__val {
+  margin: 0;
+  padding: var(--yk-space-3) 0;
+  border-top: var(--yk-border-width-hairline) solid var(--yk-border);
+}
+.yk-meta > :nth-child(-n + 2) { border-top-color: var(--yk-border-strong); }
+/* la clé, plus petite, descend d'une demi-différence d'interligne : sa ligne
+   se centre sur la première ligne de la valeur, et les filets restent alignés */
+.yk-meta__key {
+  padding-top: calc(var(--yk-space-3) + (var(--yk-text-ui) * var(--yk-leading-ui) - var(--yk-text-label) * var(--yk-leading-label)) / 2);
+  font-family: var(--yk-font-mono);
+  font-size: var(--yk-text-label);
+  line-height: var(--yk-leading-label);
+  letter-spacing: var(--yk-tracking-label);
+  text-transform: uppercase;
+  color: var(--yk-text-subtle);
+}
+.yk-meta__val {
+  padding-left: var(--yk-space-6);
+  font-size: var(--yk-text-ui);
+  line-height: var(--yk-leading-ui);
+  letter-spacing: var(--yk-tracking-ui);
+  color: var(--yk-text);
+  overflow-wrap: anywhere;
+}
+.yk-meta__val > :last-child { margin-bottom: 0; }
+.yk-meta__val--mono {
+  font-family: var(--yk-font-mono);
+  font-size: var(--yk-text-code);
+  line-height: var(--yk-leading-code);
+  letter-spacing: var(--yk-tracking-code);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 639px) {
+  .yk-meta { grid-template-columns: minmax(0, 1fr); }
+  .yk-meta__key { padding-top: var(--yk-space-3); padding-bottom: var(--yk-space-1); }
+  .yk-meta__val { padding: 0 0 var(--yk-space-3); border-top: none; }
+}
+/* @endblock */
+
+/* @block table */
+/* Tableau de données · posé sur une surface blanche (document, carte). Un filet
+   encre ouvre le tableau sous l'en-tête et le ferme sous la dernière ligne ; des
+   filets clairs séparent les lignes, aucun zèbre. En-têtes en étiquette mono,
+   chiffres en mono alignés à droite pour que les colonnes se comparent d'un
+   coup d'œil. Seul un tableau à sélection réagit au survol : un tableau de
+   rapport n'est pas un contrôle. Sous 640 px, les lignes restent entières, le
+   tableau défile dans son conteneur et la première colonne reste fixe. */
+.yk-table-scroll { overflow-x: auto; isolation: isolate; }
+
+.yk-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-family: var(--yk-font-text);
+  font-size: var(--yk-text-ui);
+  line-height: var(--yk-leading-ui);
+  letter-spacing: var(--yk-tracking-ui);
+  color: var(--yk-text);
+}
+.yk-table__caption {
+  caption-side: top;
+  padding-bottom: var(--yk-space-3);
+  text-align: left;
+  font-size: var(--yk-text-lead);
+  line-height: var(--yk-leading-lead);
+  letter-spacing: var(--yk-tracking-lead);
+  font-weight: var(--yk-weight-semibold);
+}
+.yk-table th,
+.yk-table td {
+  padding: var(--yk-space-3) var(--yk-space-4);
+  border-bottom: var(--yk-border-width-hairline) solid var(--yk-border);
+  text-align: left;
+  vertical-align: middle;
+  font-weight: var(--yk-weight-regular);
+  transition: background-color var(--yk-duration-hover) var(--yk-ease-out);
+}
+/* en-tête · étiquette mono, puis le filet encre qui ouvre les données */
+.yk-table thead th {
+  padding-top: 0;
+  border-bottom-color: var(--yk-border-strong);
+  font-family: var(--yk-font-mono);
+  font-size: var(--yk-text-label);
+  line-height: var(--yk-leading-label);
+  letter-spacing: var(--yk-tracking-label);
+  text-transform: uppercase;
+  color: var(--yk-text-subtle);
+  white-space: nowrap;
+}
+.yk-table tbody th { font-weight: var(--yk-weight-medium); }
+.yk-table tbody tr:last-child > * { border-bottom-color: var(--yk-border-strong); }
+.yk-table tfoot td,
+.yk-table tfoot th { border-bottom: none; font-weight: var(--yk-weight-medium); }
+/* un tableau de rapport s'aligne sur le texte qui l'entoure */
+.yk-table:not(.yk-table--selectable) tr > :first-child { padding-left: 0; }
+.yk-table:not(.yk-table--selectable) tr > :last-child { padding-right: 0; }
+
+/* chiffres et identifiants · mono à chasse fixe, insécables */
+.yk-table .yk-table__num { text-align: right; }
+.yk-table :is(tbody, tfoot) :is(.yk-table__num, .yk-table__mono) {
+  font-family: var(--yk-font-mono);
+  font-size: var(--yk-text-code);
+  line-height: var(--yk-leading-code);
+  letter-spacing: var(--yk-tracking-code);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* tri · un bouton dans l'en-tête. La colonne triée passe en bleu et sa flèche
+   dit le sens ; les autres colonnes triables gardent la double flèche. */
+.yk-table__sort {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--yk-space-1);
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--yk-radius-xs);
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: color var(--yk-duration-hover) var(--yk-ease-out);
+}
+/* cible de 44 px au doigt, sans grandir l'en-tête */
+.yk-table__sort::after { content: ""; position: absolute; inset: calc(var(--yk-space-4) * -1) calc(var(--yk-space-2) * -1); }
+.yk-table__num .yk-table__sort { flex-direction: row-reverse; }
+.yk-table__sort-icon { flex: none; width: var(--yk-size-icon-sm); height: var(--yk-size-icon-sm); }
+.yk-table th[aria-sort],
+.yk-table th[aria-sort] .yk-table__sort { color: var(--yk-action); }
+@media (hover: hover) and (pointer: fine) {
+  .yk-table__sort:hover { color: var(--yk-text); }
+}
+.yk-table__sort[data-state="hover"] { color: var(--yk-text); }
+.yk-table__sort[data-state="focus"] { outline: var(--yk-border-width-underline) solid var(--yk-focus); outline-offset: 2px; }
+
+/* sélection · une colonne de cases. Survol : le fond passe au papier.
+   Sélectionnée : la case est cochée et la ligne prend la teinte d'action. */
+.yk-table .yk-table__select { width: var(--yk-size-icon); padding-right: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .yk-table--selectable tbody tr:hover > * { background: var(--yk-bg); }
+}
+.yk-table tbody tr[data-state="hover"] > * { background: var(--yk-bg); }
+.yk-table tbody tr:has(> .yk-table__select input:checked) > * { background: var(--yk-action-tint); }
+
+.yk-table--dense th,
+.yk-table--dense td {
+  padding-top: var(--yk-space-2);
+  padding-bottom: var(--yk-space-2);
+  font-size: var(--yk-text-small);
+  line-height: var(--yk-leading-small);
+  letter-spacing: var(--yk-tracking-small);
+}
+
+/* sous 640 px · la ligne reste entière, le conteneur défile, la première
+   colonne reste en place (fond blanc pour que le reste passe dessous ;
+   filets séparés, sinon ils ne suivent pas la colonne fixe) */
+@media (max-width: 639px) {
+  .yk-table { border-collapse: separate; }
+  .yk-table th,
+  .yk-table td { white-space: nowrap; }
+  .yk-table tr > :first-child { position: sticky; left: 0; z-index: var(--yk-z-sticky); background: var(--yk-surface); }
+}
+/* @endblock */
+
+/* @block kbd */
+/* Touche · le nom d'une touche, en étiquette mono capitales dans un cadre
+   blanc au filet de contrôle, rayon 6. Le filet du bas est plus épais : la
+   touche a l'air d'une touche sans ombre. Une combinaison réunit ses touches
+   dans un `kbd` parent, sans cadre, reliées par « + » ; une suite par « puis ».
+   La touche suit la ligne de texte qui l'entoure et ne se coupe jamais.
+   Elle n'est pas un contrôle : ni survol, ni focus, ni mouvement. */
+.yk-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--yk-text-label) * var(--yk-leading-label) + var(--yk-space-2));
+  padding: calc(var(--yk-space-1) / 2) var(--yk-space-1);
+  border: var(--yk-border-width-hairline) solid var(--yk-border-control);
+  border-bottom-width: var(--yk-border-width-underline);
+  border-radius: var(--yk-radius-xs);
+  background: var(--yk-surface);
+  color: var(--yk-text);
+  font-family: var(--yk-font-mono);
+  font-size: var(--yk-text-label);
+  line-height: var(--yk-leading-label);
+  letter-spacing: var(--yk-tracking-label);
+  font-weight: var(--yk-weight-medium);
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+/* combinaison · le parent n'a pas de cadre, il tient les touches ensemble */
+.yk-kbd--combo {
+  gap: var(--yk-space-1);
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+}
+/* symbole (⌘, ⇧, ↵, flèches) : la police du texte les dessine tous, au même corps */
+.yk-kbd__symbol { font-family: var(--yk-font-text); }
+.yk-kbd__sep {
+  font-family: var(--yk-font-text);
+  font-size: var(--yk-text-small);
+  line-height: var(--yk-leading-small);
+  letter-spacing: var(--yk-tracking-small);
+  font-weight: var(--yk-weight-regular);
+  text-transform: none;
+  color: var(--yk-text-muted);
+}
+/* @endblock */
+
+/* @block upload */
+/* Dépôt de fichier · l'input natif type="file", transparent, couvre toute la
+   zone : le clic, Entrée, Espace et le glisser-déposer passent par lui. La zone
+   est un cadre blanc au contour de contrôle, plein : aucun pointillé. Un fichier
+   glissé au-dessus la passe en contour bleu de 1,5 px sur teinte bleue. Au
+   doigt, la phrase « Déposez… » laisse la place à « Choisir le fichier ».
+   Dessous, la liste en lignes séparées par des filets : nom en IBM Plex Mono,
+   poids, progression, état écrit en mots, bouton pour retirer. La variante
+   compacte tient sur une ligne de 44 px quand la place le permet. */
+.yk-upload__zone{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--yk-space-1);min-height:calc(var(--yk-size-control-md) * 3);padding:var(--yk-space-6) var(--yk-space-5);border:var(--yk-border-width-hairline) solid var(--yk-border-control);border-radius:var(--yk-radius-lg);background:var(--yk-surface);color:var(--yk-text);text-align:center;transition:border-color var(--yk-duration-hover) var(--yk-ease-out),background-color var(--yk-duration-hover) var(--yk-ease-out)}
+.yk-upload__input{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+.yk-upload__input::-webkit-file-upload-button{cursor:pointer}
+.yk-upload__icon{display:block;flex:none;width:var(--yk-size-icon);height:var(--yk-size-icon);margin-bottom:var(--yk-space-1);color:var(--yk-text)}
+.yk-upload__title{font-family:var(--yk-font-text);font-size:var(--yk-text-ui);line-height:var(--yk-leading-ui);letter-spacing:var(--yk-tracking-ui);font-weight:var(--yk-weight-medium)}
+/* « choisissez-le » prend l'allure d'un lien : encre, soulignement bleu de 2 px */
+.yk-upload__link{text-decoration:underline;text-decoration-color:var(--yk-action);text-decoration-thickness:var(--yk-border-width-underline);text-underline-offset:.22em}
+.yk-upload__pick{display:none}
+.yk-upload__hint{font-family:var(--yk-font-text);font-size:var(--yk-text-caption);line-height:var(--yk-leading-caption);letter-spacing:var(--yk-tracking-caption);color:var(--yk-text-muted)}
+@media (pointer:coarse){
+.yk-upload__drop{display:none}
+.yk-upload__pick{display:inline}
+}
+/* survol, appui, focus clavier, fichier glissé au-dessus */
+@media (hover:hover) and (pointer:fine){
+.yk-upload__zone:where(:hover:has(.yk-upload__input:enabled)){border-color:var(--yk-border-strong)}
+}
+.yk-upload[data-state=hover] .yk-upload__zone{border-color:var(--yk-border-strong)}
+.yk-upload__zone:where(:active:has(.yk-upload__input:enabled)),.yk-upload[data-state=active] .yk-upload__zone{border-color:var(--yk-border-strong);background:var(--yk-bg)}
+.yk-upload__zone:has(.yk-upload__input:focus-visible),.yk-upload[data-state=focus] .yk-upload__zone{outline:var(--yk-border-width-underline) solid var(--yk-focus);outline-offset:2px}
+/* erreur du champ : contour rouge de 1,5 px, message dessous ; il tient au survol */
+.yk-field--error .yk-upload__zone{border-width:var(--yk-border-width-strong);border-color:var(--yk-risk)}
+/* un fichier glissé au-dessus l'emporte sur l'erreur : la zone dit qu'elle le prend */
+.yk-upload--dragover .yk-upload__zone,.yk-upload[data-state=dragover] .yk-upload__zone{border-width:var(--yk-border-width-strong);border-color:var(--yk-action);background:var(--yk-action-tint)}
+/* désactivé : fond papier, filet clair, texte gris */
+.yk-field--disabled .yk-upload__zone{border-width:var(--yk-border-width-hairline);border-color:var(--yk-border);background:var(--yk-bg);color:var(--yk-disabled-text)}
+.yk-field--disabled .yk-upload__icon,.yk-field--disabled .yk-upload__hint{color:var(--yk-disabled-text)}
+.yk-field--disabled .yk-upload__link{text-decoration-color:var(--yk-disabled-text)}
+.yk-upload__input:disabled{cursor:not-allowed}
+/* compacte : une ligne de 44 px, l'aide se range à droite et passe dessous si la place manque */
+.yk-upload--compact .yk-upload__zone{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;gap:var(--yk-space-1) var(--yk-space-2);min-height:var(--yk-size-control-md);padding:var(--yk-space-2) var(--yk-space-4);text-align:left}
+.yk-upload--compact .yk-upload__icon{width:var(--yk-size-icon-sm);height:var(--yk-size-icon-sm);margin-bottom:0}
+.yk-upload--compact .yk-upload__hint{margin-left:auto}
+/* la liste des fichiers */
+.yk-upload__list{margin:var(--yk-space-3) 0 0;padding:0;list-style:none;border-top:var(--yk-border-width-hairline) solid var(--yk-border)}
+.yk-upload__item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:var(--yk-space-3);padding:var(--yk-space-3) 0;border-bottom:var(--yk-border-width-hairline) solid var(--yk-border)}
+.yk-upload__file{display:flex;align-items:center;height:var(--yk-size-control-sm);color:var(--yk-text-muted)}
+.yk-upload__file svg{display:block;width:var(--yk-size-icon);height:var(--yk-size-icon)}
+.yk-upload__body{display:flex;flex-direction:column;gap:var(--yk-space-1);min-width:0;padding-top:calc((var(--yk-size-control-sm) - 1lh) / 2)}
+.yk-upload__name{font-family:var(--yk-font-mono);font-size:var(--yk-text-code);line-height:var(--yk-leading-code);letter-spacing:var(--yk-tracking-code);color:var(--yk-text);overflow-wrap:anywhere}
+.yk-upload__meta{font-family:var(--yk-font-text);font-size:var(--yk-text-caption);line-height:var(--yk-leading-caption);letter-spacing:var(--yk-tracking-caption);color:var(--yk-text-muted);font-variant-numeric:tabular-nums}
+.yk-upload__item--error .yk-upload__meta{font-weight:var(--yk-weight-medium);color:var(--yk-risk)}
+.yk-upload__item--done .yk-upload__meta{font-weight:var(--yk-weight-medium);color:var(--yk-verified)}
+.yk-upload__item .yk-progress{margin-top:var(--yk-space-1)}
+/* @endblock */
+
+/* @block forced-colors */
+/* Couleurs forcées (contraste élevé de Windows) · le navigateur remplace les
+   fonds par Canvas, les textes et les filets par CanvasText : tout état porté
+   par un aplat disparaît, et un filet transparent devient visible. Ce bloc ne
+   rend que ce qui se perd : choisi ou courant en Highlight / HighlightText,
+   coché, rempli ou passé en CanvasText, désactivé en GrayText. Seuls les mots-clés
+   de couleurs système y sont écrits ; le navigateur les garde tels quels.
+   `forced-color-adjust: none` ne sert qu'à un aplat qui porte du texte (sinon
+   le navigateur pose un pavé Canvas derrière les lettres), et là où un réglage
+   d'auteur doit survivre (le champ invisible du code à usage unique, les
+   marques de série des graphiques, le trait transparent des onglets) ; ces
+   éléments-là écrivent leur contour de focus en CanvasText.
+   Ailleurs, le focus reste celui du navigateur, en CanvasText. Rien ne change
+   hors de ce mode. */
+@media (forced-colors: active) {
+
+/* Icônes et logo · dans Chromium, un SVG garde la couleur posée par l'auteur :
+   le Y et les icônes en encre disparaissent sur fond noir. On les rend au
+   navigateur (couleur du texte autour, lien compris). Les tracés de données
+   (graphique, mini-courbes) gardent leurs couleurs de série, et le Y en
+   filigrane des articles reste ton sur ton : rendu au navigateur, il
+   deviendrait un grand aplat de la couleur des liens. */
+svg:not(.yk-chart__svg, .yk-metric__spark, .yk-stat__spark, .yk-article__mark) { forced-color-adjust: auto; }
+
+/* Bouton · le principal se remplit en couleur de bouton inversée ; la classe
+   répétée le fait passer devant les états survol et appui. Désactivé en gris. */
+.yk-btn.yk-btn--primary.yk-btn--primary:not(:disabled, [aria-disabled="true"]) { forced-color-adjust: none; border-color: ButtonText; background: ButtonText; color: ButtonFace; outline-color: CanvasText; }
+.yk-btn:is(:disabled, [aria-disabled="true"]) { border-color: GrayText; color: GrayText; }
+
+/* Champ · désactivé : filet et texte en gris (Input, Select, DateField, Textarea) */
+.yk-field--disabled .yk-field__box,
+.yk-field__box:has(> .yk-field__input:disabled) { border-color: GrayText; color: GrayText; }
+:is(.yk-field--disabled .yk-field__box, .yk-field__box:has(> .yk-field__input:disabled)) .yk-field__affix { color: GrayText; }
+.yk-fieldset:disabled .yk-fieldset__legend { color: GrayText; }
+
+/* Case à cocher · cochée, la coche suffit ; désactivée, boîte, coche et libellé en gris */
+.yk-check:has(.yk-check__input:disabled) { color: GrayText; }
+.yk-check__input:disabled + .yk-check__box,
+.yk-check__input:disabled:is(:checked, :indeterminate) + .yk-check__box { border-color: GrayText; color: GrayText; }
+
+/* Interrupteur · la piste pleine disparaissait : piste cerclée, pouce plein ;
+   allumé, piste en Highlight et pouce en HighlightText (survol compris) */
+.yk-switch__track { outline: var(--yk-border-width-hairline) solid CanvasText; outline-offset: calc(var(--yk-border-width-hairline) * -1); }
+.yk-switch__track::after { background: CanvasText; }
+.yk-switch__input:checked + .yk-switch__track,
+.yk-switch:hover .yk-switch__input:enabled:checked + .yk-switch__track,
+.yk-switch[data-state=hover] .yk-switch__input:checked + .yk-switch__track { outline-color: Highlight; background: Highlight; }
+.yk-switch__input:checked + .yk-switch__track::after { background: HighlightText; }
+.yk-switch:has(.yk-switch__input:disabled) { color: GrayText; }
+.yk-switch__input:disabled + .yk-switch__track,
+.yk-switch__input:disabled:checked + .yk-switch__track { outline-color: GrayText; background: Canvas; }
+.yk-switch__input:disabled + .yk-switch__track::after,
+.yk-switch__input:disabled:checked + .yk-switch__track::after { background: GrayText; }
+
+/* Étiquette · le filtre choisi se remplit en Highlight ; désactivée, en gris */
+.yk-tag--selected,
+.yk-tag[aria-pressed="true"],
+button.yk-tag[aria-pressed="true"]:hover { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; outline-color: CanvasText; }
+:is(.yk-tag--selected, .yk-tag[aria-pressed="true"]) .yk-tag__remove { color: HighlightText; }
+.yk-tag:disabled,
+.yk-tag[aria-disabled="true"] { border-color: GrayText; color: GrayText; }
+
+/* Pagination · la page ouverte en Highlight */
+.yk-pagination__page[aria-current=page] { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; outline-color: CanvasText; }
+
+/* Barre de navigation · la pastille de la page ouverte disparaissait : elle
+   passe en Highlight ; le lien « Contact » garde le soulignement des liens */
+.yk-nav__link[aria-current=page] { forced-color-adjust: none; background: Highlight; color: HighlightText; outline-color: CanvasText; }
+
+/* Graphique · textes et repères en CanvasText (l'encre et les gris disparaissaient
+   sur fond noir), légende et parts cerclées : leurs couleurs de série restent,
+   comme celles du tracé ; le cercle garde visible une part en gris foncé. */
+.yk-chart__svg text { fill: CanvasText; }
+.yk-chart__axis,
+.yk-chart__guide,
+.yk-chart__threshold,
+.yk-metric__threshold { stroke: CanvasText; }
+.yk-chart__key,
+.yk-chart__part { forced-color-adjust: none; outline: var(--yk-border-width-hairline) solid CanvasText; outline-offset: calc(var(--yk-border-width-hairline) * -1); }
+
+/* Progression · la part remplie en Highlight, dans sa piste cerclée */
+.yk-progress__bar::-webkit-progress-value { background: Highlight; }
+.yk-progress__bar::-moz-progress-bar { background: Highlight; }
+
+/* Frise · jalon passé : rond plein ; en cours : anneau et centre (la forme dit l'état) */
+.yk-timeline__step--done .yk-timeline__dot,
+.yk-timeline__step--current .yk-timeline__dot { background-color: CanvasText; }
+
+/* Combobox, Menu, CommandPalette · option désactivée en gris (l'option active
+   garde son contour, l'option retenue sa coche) */
+.yk-combobox__option[aria-disabled=true],
+.yk-combobox__option[aria-disabled=true] .yk-combobox__desc,
+.yk-menu__item[aria-disabled=true],
+.yk-menu__item[aria-disabled=true] :is(.yk-menu__icon, .yk-menu__kbd),
+.yk-command__option[aria-disabled=true],
+.yk-command__option[aria-disabled=true] :is(.yk-command__hint, .yk-command__icon) { color: GrayText; }
+
+/* Dépôt de fichier · glissé au-dessus : contour Highlight ; désactivé : gris */
+.yk-upload--dragover .yk-upload__zone,
+.yk-upload[data-state=dragover] .yk-upload__zone { border-color: Highlight; }
+.yk-field--disabled .yk-upload__zone,
+.yk-field--disabled :is(.yk-upload__icon, .yk-upload__hint) { border-color: GrayText; color: GrayText; }
+
+/* Curseur · piste cerclée, part remplie en Highlight (en encre en lecture
+   seule), désactivé en gris ; la poignée reste un anneau */
+.yk-slider__track { outline: var(--yk-border-width-hairline) solid CanvasText; }
+.yk-slider__fill,
+.yk-field--error .yk-slider__fill { background: Highlight; }
+.yk-field--readonly .yk-slider__fill { background: CanvasText; }
+.yk-field--disabled .yk-slider__track { outline-color: GrayText; }
+.yk-field--disabled .yk-slider__fill { background: GrayText; }
+.yk-field--disabled .yk-slider__output { color: GrayText; }
+.yk-slider__input:disabled::-webkit-slider-thumb { border-color: GrayText; }
+.yk-slider__input:disabled::-moz-range-thumb { border-color: GrayText; }
+
+/* Code à usage unique · le champ natif, transparent, reste transparent (sinon
+   ses chiffres s'impriment par-dessus les cases) ; trait de saisie et désactivé */
+.yk-otp__input { forced-color-adjust: none; }
+.yk-otp__input:focus ~ .yk-otp__cell--active:empty::after,
+.yk-otp[data-state=focus] .yk-otp__cell--active:empty::after { background: CanvasText; }
+.yk-field--disabled .yk-otp__cell { border-color: GrayText; color: GrayText; }
+
+/* Bouton radio · le point de 10 px, un fond, disparaissait (survol compris) ;
+   désactivé : cercle, point et libellé en gris */
+.yk-radio__circle::after,
+.yk-radio:hover .yk-radio__input:enabled:checked + .yk-radio__circle::after,
+.yk-radio[data-state=hover] .yk-radio__input:checked + .yk-radio__circle::after { background: CanvasText; }
+.yk-radio:has(.yk-radio__input:disabled) { color: GrayText; }
+.yk-radio__input:disabled + .yk-radio__circle { border-color: GrayText; }
+.yk-radio__input:disabled + .yk-radio__circle::after { background: GrayText; }
+
+/* Contrôle segmenté · le segment choisi en Highlight ; désactivé en gris, et
+   plein de gris s'il est choisi */
+.yk-segmented__input:checked + .yk-segmented__face { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; outline-color: CanvasText; }
+.yk-segmented:disabled .yk-segmented__legend { color: GrayText; }
+.yk-segmented__input:disabled + .yk-segmented__face { border-color: GrayText; color: GrayText; }
+.yk-segmented__input:disabled:checked + .yk-segmented__face { border-color: GrayText; background: GrayText; color: Canvas; }
+
+/* Onglets · le trait transparent sous chaque onglet devenait visible : les
+   onglets gardent leurs couleurs d'auteur, écrites ici en couleurs système ;
+   l'onglet ouvert est souligné en Highlight */
+.yk-tabs__tab { forced-color-adjust: none; }
+.yk-tabs__tab,
+.yk-tabs__tab:hover,
+.yk-tabs__tab[data-state],
+.yk-tabs__tab[aria-selected=true] { color: CanvasText; }
+.yk-tabs__tab[aria-selected=true] { border-bottom-color: Highlight; }
+.yk-tabs__tab:focus-visible,
+.yk-tabs__tab[data-state=focus] { outline-color: CanvasText; }
+
+/* Chargement · les barres grises disparaissaient */
+.yk-skeleton__bar { background: GrayText; }
+
+/* Barre latérale, sommaire · la pastille de l'entrée ouverte disparaissait :
+   elle passe en Highlight ; entrée désactivée en gris */
+.yk-sidebar__link[aria-current=page],
+.yk-toc__link[aria-current] { forced-color-adjust: none; background: Highlight; color: HighlightText; outline-color: CanvasText; }
+.yk-sidebar__link[aria-current=page] .yk-sidebar__count { color: HighlightText; }
+.yk-sidebar__link[aria-disabled=true],
+.yk-sidebar__link[aria-disabled=true] .yk-sidebar__count { color: GrayText; }
+
+/* Barre de filtres (et niveau du journal) · le choix retenu en Highlight */
+.yk-filters__option:is([aria-pressed="true"], [aria-checked="true"]),
+.yk-filters__option:is([aria-pressed="true"], [aria-checked="true"]):hover,
+.yk-log .yk-filters__option:is([aria-pressed="true"], [aria-checked="true"])[data-tone] { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; outline-color: CanvasText; }
+
+/* Tableau de données, journal · l'état vide ou de chargement n'a pas de second
+   cadre : son filet transparent ne doit pas apparaître */
+.yk-datatable > :is(.yk-empty, .yk-skeleton),
+.yk-log__body > .yk-empty { border-color: Canvas; }
+
+/* Différences · seules les lignes ajoutées ou retirées gardent un trait (le
+   signe + ou − les dit aussi) */
+.yk-diff__line > :first-child { border-left-color: Canvas; }
+.yk-diff__line:is(.yk-diff__line--add, .yk-diff__line--del) > :first-child { border-left-color: CanvasText; }
+
+/* Journal · trait gauche pour Erreur et Critique, en Highlight pour la ligne
+   pointée ; les autres lignes n'en ont pas */
+.yk-log__row { border-left-color: Canvas; }
+.yk-log__row:is(.yk-log__row--critical, .yk-log__row--error) { border-left-color: CanvasText; }
+.yk-log__row.yk-log__row--mark { border-left-color: Highlight; }
+
+/* État des services · la hauteur de chaque barre dit l'état ; les barres
+   pleines passent en CanvasText, le jour sans mesure en gris, la maintenance
+   reste creuse ; le jour parcouru est cerclé en Highlight */
+.yk-status__bar { background: CanvasText; }
+.yk-status__bar--maintenance { background: none; }
+.yk-status__bar--none { background: GrayText; }
+.yk-status__bar--active { outline-color: Highlight; }
+
+}
+/* @endblock */

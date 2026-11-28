@@ -41,6 +41,9 @@
 	}
 </script>
 
+<!-- Each tool is a way to another page, so it reads as a text link (ink, action
+     underline: the page's link look, for which the charter has no class), not
+     as a button shape. -->
 {#if others.length}
 	<p class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-ink-3">
 		<span>Same artefact in</span>
@@ -48,7 +51,7 @@
 			<button
 				type="button"
 				onclick={() => open(tool)}
-				class="rounded font-medium text-slate-500 underline underline-offset-2 transition hover:text-teal-700 max-sm:min-h-11 dark:text-slate-400 dark:hover:text-teal-400"
+				class="rounded font-medium text-ink underline decoration-action decoration-2 underline-offset-[0.22em] transition-colors hover:text-action max-sm:min-h-11"
 			>
 				{tool.name}
 			</button>

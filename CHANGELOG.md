@@ -10,6 +10,21 @@ dependency at its latest version.
 
 ## [Unreleased]
 
+### Changed
+
+- The interface moves to the youkyi identity 4: one action blue, Inter and IBM
+  Plex Mono, no shadow, blur or gradient, and the design system's own components
+  (buttons, fields, key/value rows, badges, alerts, code blocks, table, menus,
+  navigation bar, footer). Tokens and component styles are copied from
+  `youkyi-brand` by the new `scripts/sync-brand.mjs`.
+- A new product mark (a shield-check on the youkyi plate) in the bar, as the
+  favicon and as the project avatar.
+- Warnings (not yet valid, no integrity MAC, a private key where none is needed)
+  are orange; red is kept for real problems and errors. A chain that does not
+  hold is now reported as an error.
+- The ASN.1 tree is monochrome.
+- The dark theme stays, derived from the identity 4 roles.
+
 ## [2.4.9] - 2026-11-27
 
 ### Fixed

@@ -35,12 +35,8 @@
 
 {#if elsewhere}
 	<p>This looks like {detected.label}, which the {elsewhere.name} reads.</p>
-	<button
-		type="button"
-		onclick={open}
-		class="yk-pressable mt-2 inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-surface-2 max-sm:min-h-11 dark:border-slate-700 dark:text-slate-200"
-	>
-		<Icon name={elsewhere.icon} size={14} />
+	<button type="button" onclick={open} class="yk-btn yk-btn--sm mt-2">
+		<Icon name={elsewhere.icon} size={16} />
 		Open it there
 	</button>
 	<p class="mt-2 text-xs text-ink-3">It travels with you in memory, never in the URL.</p>

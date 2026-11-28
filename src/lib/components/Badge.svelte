@@ -15,61 +15,50 @@
 		| 'root';
 
 	/**
-	 * DA v2 · le badge est un jeton NEUTRE ; le statut se lit à sa pastille de
-	 * 6px et à son libellé, jamais à un fond teinté. La charte ne connaît que
-	 * deux marqueurs colorés : l'orange (signal, alerte, mise en avant) et le
-	 * vert de conformité (« conforme, vérifié, prouvé »). Il n'existe pas de
-	 * rouge hors terminal, et la couleur n'est jamais le seul vecteur d'info :
-	 * le libellé porte toujours le sens à lui seul.
+	 * Identité 4 · composant Badge de la charte : un mot en capitales mono, 24 px,
+	 * dans un contour. Les tons de la charte : neutre (contour gris), information
+	 * (teinte bleue), vérifié (vert), risque (rouge), plus l'avertissement
+	 * (orange) que pki-toolbox ajoute : « pas encore valide », « pas de MAC ». Le libellé porte toujours le
+	 * sens à lui seul : la couleur ne fait que le doubler. Un rôle dans une chaîne
+	 * (feuille, intermédiaire, racine) n'est pas un état : il reste neutre.
 	 */
-	type Dot = 'ok' | 'accent' | null;
-
-	const DOTS: Record<BadgeTone, Dot> = {
-		neutral: null,
-		accent: 'accent',
-		ready: 'ok',
-		beta: 'accent',
-		planned: null,
-		valid: 'ok',
-		expired: 'accent',
-		pending: 'accent',
-		warn: 'accent',
-		info: null,
-		leaf: null,
-		intermediate: null,
-		root: 'ok'
+	const LOOK: Record<BadgeTone, string> = {
+		neutral: '',
+		accent: 'yk-badge--info',
+		ready: 'yk-badge--verified',
+		beta: 'yk-badge--info',
+		planned: '',
+		valid: 'yk-badge--verified',
+		expired: 'yk-badge--risk',
+		pending: 'yk-badge--warning',
+		warn: 'yk-badge--warning',
+		info: 'yk-badge--info',
+		leaf: '',
+		intermediate: '',
+		root: ''
 	};
-
-	/** Les tons « à venir » restent volontairement atténués (encre, pas couleur). */
-	const MUTED: ReadonlySet<BadgeTone> = new Set<BadgeTone>(['planned']);
 </script>
 
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	let { tone = 'neutral', children }: { tone?: BadgeTone; children: Snippet } = $props();
-
-	const dot = $derived(DOTS[tone]);
-	const muted = $derived(MUTED.has(tone));
+	/**
+	 * `data` sets a value (a SAN, a key usage, an algorithm) rather than a state:
+	 * mono at its own case, because uppercasing a DNS name or an OID changes
+	 * what the reader copies down. A value can be long, so it wraps inside the
+	 * badge instead of holding the charter's fixed 24px height.
+	 */
+	let {
+		tone = 'neutral',
+		data = false,
+		children
+	}: { tone?: BadgeTone; data?: boolean; children: Snippet } = $props();
 </script>
 
 <span
-	class="inline-flex items-center gap-1.5 rounded-md bg-surface-2 px-2 py-0.5 font-mono text-[11px] font-medium tracking-wide ring-1 ring-line ring-inset {muted
-		? 'text-slate-500 dark:text-slate-400'
-		: 'text-slate-600 dark:text-slate-300'}"
+	class="yk-badge shrink-0 {LOOK[tone]} {data
+		? 'h-auto min-h-6 max-w-full py-1 text-xs tracking-normal break-all whitespace-normal normal-case'
+		: ''}"
 >
-	{#if dot}
-		<!-- The two markers differ in SHAPE, not only in hue: a filled disc for
-		     "proven", a hollow ring for "needs attention". Their lightness is
-		     deliberately close (the compliance green is tuned to the accent), so in
-		     greyscale, or for a red-green colour deficiency, the fill is what
-		     tells them apart. The label still carries the meaning on its own. -->
-		<span
-			class="h-2 w-2 shrink-0 rounded-full {dot === 'ok'
-				? 'bg-[color:var(--yk-ok)]'
-				: 'border-[1.5px] border-[color:var(--yk-accent)]'}"
-			aria-hidden="true"
-		></span>
-	{/if}
 	{@render children()}
 </span>

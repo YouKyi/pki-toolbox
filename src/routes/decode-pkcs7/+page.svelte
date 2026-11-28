@@ -60,9 +60,7 @@
 
 		{#if flow.result}
 			{@const bundle = flow.result}
-			<article
-				class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
-			>
+			<article class="yk-card block overflow-hidden p-0">
 				<VerdictBand
 					icon="package"
 					title="PKCS#7 bundle"

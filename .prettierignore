@@ -12,3 +12,5 @@ bun.lockb
 /.pnpm-store/
 node_modules/
 .superpowers/
+src/lib/styles/youkyi-tokens.css
+src/lib/styles/youkyi-components.css

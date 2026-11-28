@@ -94,10 +94,11 @@ signing page, which asks for it and says so.
   open-source tool, and standing as public proof of youkyi's infrastructure and
   defensive-security competence. Any decision must serve both: utility is
   never sacrificed for showcase, and polish is never treated as optional.
-- The interface follows the youkyi brand master (`brand.md`), currently DA v2:
-  matte neutrals, a single orange accent restricted to five uses, radius as the
-  default shape, the 1/Φ² slope as a signature only, elevation carried by value.
-  Self-hosted OFL fonts (Poppins, Inter, IBM Plex Mono, Space Grotesk).
+- The interface follows the youkyi identity 4, defined in the `youkyi-brand`
+  repository and vendored by `scripts/sync-brand.mjs`: one action blue, red for a
+  risk or an error, green for what is verified, no shadow, blur or gradient.
+  pki-toolbox adds a dark theme and an orange warning role until the brand
+  ships them (see `DESIGN.md`). Self-hosted OFL fonts (Inter, IBM Plex Mono).
 - Voice: an engineer explaining to another engineer: calm confidence, show
   rather than assert, state limits plainly, no marketing filler.
 

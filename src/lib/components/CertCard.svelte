@@ -122,30 +122,29 @@
 </script>
 
 {#snippet section(title: string, body: Snippet)}
-	<section class="border-t border-slate-200 px-5 py-4 first:border-t-0 dark:border-slate-800">
-		<h3 class="mb-2 text-xs font-semibold tracking-wide text-ink-3 uppercase">
-			{title}
-		</h3>
+	<section class="border-t border-line px-5 py-4 first:border-t-0">
+		<!-- The charter's card label (mono capitals) on an inner span, as on the
+		     page cards: the heading stays a heading, the span carries the look. -->
+		<h3 class="mb-2 flex"><span class="yk-card__kicker">{title}</span></h3>
 		{@render body()}
 	</section>
 {/snippet}
 
 {#snippet chips(items: string[], tone: BadgeTone)}
-	<div class="flex flex-wrap gap-1.5">
+	<div class="flex flex-wrap gap-2">
 		<!-- Keyed by position: a real certificate may repeat a SAN or an EKU, and a
 		     duplicate key aborts the render of the whole card. -->
 		{#each items as item, i (i)}
-			<Badge {tone}>{item}</Badge>
+			<Badge {tone} data>{item}</Badge>
 		{/each}
 	</div>
 {/snippet}
 
 <!-- Named after its own heading: an unnamed `article` is announced as "article"
      and the reader has to walk into it to learn which certificate it holds. -->
-<article
-	aria-labelledby={headingId}
-	class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
->
+<!-- Card of the charter, its padding and gap handed to the bands inside: the
+     verdict band and each section run edge to edge, split by rules. -->
+<article aria-labelledby={headingId} class="yk-card items-stretch gap-0 overflow-hidden p-0">
 	<!-- Three questions bring a user to a certificate decoder (what is it, when
 	     does it expire, who signed it) and the band answers all three above the
 	     fifteen rows that answer everything else. -->
@@ -182,9 +181,7 @@
 			<div class="space-y-3">
 				{#if cert.subjectAltNames.length}
 					<div>
-						<p class="mb-1.5 text-sm font-medium text-slate-500 dark:text-slate-400">
-							Subject Alternative Names
-						</p>
+						<p class="mb-2 text-sm font-medium text-ink-3">Subject Alternative Names</p>
 						{@render chips(
 							cert.subjectAltNames.map((s) => `${s.type}: ${s.value}`),
 							'neutral'
@@ -193,23 +190,19 @@
 				{/if}
 				{#if cert.keyUsage.length}
 					<div>
-						<p class="mb-1.5 text-sm font-medium text-slate-500 dark:text-slate-400">Key Usage</p>
-						{@render chips(cert.keyUsage, 'info')}
+						<p class="mb-2 text-sm font-medium text-ink-3">Key Usage</p>
+						{@render chips(cert.keyUsage, 'neutral')}
 					</div>
 				{/if}
 				{#if cert.extendedKeyUsage.length}
 					<div>
-						<p class="mb-1.5 text-sm font-medium text-slate-500 dark:text-slate-400">
-							Extended Key Usage
-						</p>
-						{@render chips(cert.extendedKeyUsage, 'info')}
+						<p class="mb-2 text-sm font-medium text-ink-3">Extended Key Usage</p>
+						{@render chips(cert.extendedKeyUsage, 'neutral')}
 					</div>
 				{/if}
 				{#if cert.extensions.length}
 					<div>
-						<p class="mb-1.5 text-sm font-medium text-slate-500 dark:text-slate-400">
-							Extensions present
-						</p>
+						<p class="mb-2 text-sm font-medium text-ink-3">Extensions present</p>
 						{@render chips(
 							cert.extensions.map((e) => (e.critical ? `${e.name} (critical)` : e.name)),
 							'neutral'
@@ -227,13 +220,9 @@
 	<!-- Selecting a `<dl>` by drag was the previous answer to "put this in the
 	     ticket". The card knows its own rows, so it hands them over as plain
 	     `label: value` lines, in the order they are read on screen. -->
-	<div class="border-t border-slate-200 px-5 py-3 dark:border-slate-800">
-		<button
-			type="button"
-			onclick={copyAll}
-			class="inline-flex items-center gap-1.5 rounded-lg text-xs font-medium text-slate-500 transition hover:text-teal-700 max-sm:min-h-11 dark:text-slate-400 dark:hover:text-teal-400"
-		>
-			<Icon name={copiedAll ? 'check' : 'copy'} size={14} />
+	<div class="border-t border-line px-5 py-3">
+		<button type="button" onclick={copyAll} class="yk-btn yk-btn--sm">
+			<Icon name={copiedAll ? 'check' : 'copy'} size={16} />
 			{copiedAll ? 'Copied' : 'Copy every field'}
 		</button>
 	</div>
