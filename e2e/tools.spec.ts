@@ -285,9 +285,10 @@ test('S11 the no-network claim carries its proof', async ({ page }) => {
 	// the directive.
 	await expect(page.getByText("connect-src 'none'")).toBeVisible();
 
-	// The live attempt is refused by the browser itself, and says so.
+	// The live attempt is refused by the browser itself, and says so only
+	// because the browser reported the violation for that very request.
 	await page.getByRole('button', { name: 'Try to send something' }).click();
-	await expect(page.getByText(/Refused by the browser/)).toBeVisible();
+	await expect(page.getByText(/Refused by the browser, on connect-src/)).toBeVisible();
 
 	await page.getByRole('button', { name: 'Load an example' }).click();
 	await page.getByRole('button', { name: 'Decode' }).click();
@@ -296,7 +297,7 @@ test('S11 the no-network claim carries its proof', async ({ page }) => {
 	// the recap brings back the input and the count that covers the decode.
 	await page.getByRole('button', { name: 'Edit input' }).click();
 	await page.getByRole('button', { name: /^Verify/ }).click();
-	await expect(page.getByText('0 requests able to carry data out since you pasted.')).toBeVisible();
+	await expect(page.getByText('0 fetch, XHR or beacon requests since you pasted.')).toBeVisible();
 
 	expect(external).toEqual([]);
 });

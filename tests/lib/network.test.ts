@@ -110,3 +110,84 @@ describe('network watch', () => {
 		expect(network.names).toEqual(['early']);
 	});
 });
+
+describe('attemptSend', () => {
+	const target = 'https://pki.test/decode-certificate?x=1';
+
+	/** A document that dispatches the given violations once the fetch is made. */
+	function stubPage(fetchImpl: () => Promise<unknown>, violations: object[] = []) {
+		const listeners = new Set<(event: object) => void>();
+		vi.stubGlobal('location', { href: `${target}#frag` });
+		vi.stubGlobal('document', {
+			addEventListener: (_: string, fn: (event: object) => void) => listeners.add(fn),
+			removeEventListener: (_: string, fn: (event: object) => void) => listeners.delete(fn)
+		});
+		const fetchSpy = vi.fn(() => {
+			for (const event of violations) for (const fn of listeners) fn(event);
+			return fetchImpl();
+		});
+		vi.stubGlobal('fetch', fetchSpy);
+		return { listeners, fetchSpy };
+	}
+
+	afterEach(() => vi.useRealTimers());
+
+	it('reports allowed when the request goes through', async () => {
+		const { attemptSend } = await load();
+		const page = stubPage(() => Promise.resolve(new Response()));
+		await expect(attemptSend()).resolves.toEqual({ outcome: 'allowed' });
+		expect(page.fetchSpy).toHaveBeenCalledWith(target, { method: 'HEAD', cache: 'no-store' });
+		expect(page.listeners.size).toBe(0);
+	});
+
+	it('reports refused only on a violation for the test request', async () => {
+		const { attemptSend } = await load();
+		const page = stubPage(
+			() => Promise.reject(new TypeError('Failed to fetch')),
+			[
+				{ blockedURI: 'https://elsewhere.test/', effectiveDirective: 'img-src' },
+				{ blockedURI: target, effectiveDirective: 'connect-src', violatedDirective: 'x' }
+			]
+		);
+		await expect(attemptSend()).resolves.toEqual({
+			outcome: 'refused',
+			directive: 'connect-src'
+		});
+		expect(page.listeners.size).toBe(0);
+	});
+
+	it('falls back to the violated directive when the effective one is missing', async () => {
+		const { attemptSend } = await load();
+		stubPage(
+			() => Promise.reject(new TypeError('Failed to fetch')),
+			[{ blockedURI: target, effectiveDirective: '', violatedDirective: 'default-src' }]
+		);
+		await expect(attemptSend()).resolves.toEqual({
+			outcome: 'refused',
+			directive: 'default-src'
+		});
+	});
+
+	it('waits for a violation that lands after the rejection', async () => {
+		vi.useFakeTimers();
+		const { attemptSend } = await load();
+		const page = stubPage(() => Promise.reject(new TypeError('Failed to fetch')));
+		const result = attemptSend();
+		await vi.advanceTimersByTimeAsync(100);
+		for (const fn of page.listeners) fn({ blockedURI: target, effectiveDirective: 'connect-src' });
+		await expect(result).resolves.toEqual({ outcome: 'refused', directive: 'connect-src' });
+	});
+
+	it('reports a plain failure, not a refusal, when no violation arrives (offline)', async () => {
+		vi.useFakeTimers();
+		const { attemptSend } = await load();
+		const page = stubPage(
+			() => Promise.reject(new TypeError('Failed to fetch')),
+			[{ blockedURI: 'https://elsewhere.test/', effectiveDirective: 'connect-src' }]
+		);
+		const result = attemptSend();
+		await vi.advanceTimersByTimeAsync(1000);
+		await expect(result).resolves.toEqual({ outcome: 'failed' });
+		expect(page.listeners.size).toBe(0);
+	});
+});
