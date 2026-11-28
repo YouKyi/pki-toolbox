@@ -1,6 +1,15 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest';
 
 afterEach(() => vi.unstubAllGlobals());
+
+/**
+ * The first import compiles the runes module and loads Svelte. On a busy CI
+ * runner that alone took about five seconds, the default limit of whichever
+ * test happened to run first. Paid here once, with room, instead.
+ */
+beforeAll(async () => {
+	await import('#lib/network.svelte.js');
+}, 30_000);
 
 /** A fresh copy of the module: `network` is a singleton that remembers `start()`. */
 async function load() {
