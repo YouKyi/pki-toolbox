@@ -1,0 +1,200 @@
+/* Copied from youkyi-brand v3.0.0, tokens/tokens.css.
+   Do not edit here: run scripts/sync-brand.mjs against a youkyi-brand checkout. */
+/* youkyi design tokens 4.1.3. Fichier généré par outils/tokens.py : ne pas modifier à la main. */
+:root {
+  /* Couleurs primitives : jamais employées directement dans un composant. */
+  --yk-color-paper: #F8F7F4;
+  --yk-color-white: #FFFFFF;
+  --yk-color-ink: #1A1816;
+  --yk-color-stone-700: #57534C;
+  --yk-color-stone-600: #666259;
+  --yk-color-stone-500: #857F76;
+  --yk-color-stone-300: #C9C3B8;
+  --yk-color-stone-200: #E2DED6;
+  --yk-color-blue-50: #EEF1FD;
+  --yk-color-blue-300: #7F92FF;
+  --yk-color-blue-600: #2440D8;
+  --yk-color-blue-700: #1B33B8;
+  --yk-color-blue-800: #0C1E9E;
+  --yk-color-coal-800: #25221F;
+  --yk-color-coal-900: #131211;
+  --yk-color-lavender-100: #E6D8EE;
+  --yk-color-red-700: #9B0D23;
+  --yk-color-red-500: #C9566A;
+  --yk-color-red-50: #F5E7E9;
+  --yk-color-ochre-600: #A87A08;
+  --yk-color-teal-500: #00927F;
+  --yk-color-green-700: #1F7A4D;
+  --yk-color-green-50: #E9F2ED;
+
+  /* Couleurs sémantiques : les seules que les composants emploient. */
+  --yk-bg: var(--yk-color-paper);
+  --yk-surface: var(--yk-color-white);
+  --yk-text: var(--yk-color-ink);
+  --yk-text-muted: var(--yk-color-stone-700);
+  --yk-text-subtle: var(--yk-color-stone-600);
+  --yk-border: var(--yk-color-stone-200);
+  --yk-border-control: var(--yk-color-stone-500);
+  --yk-border-strong: var(--yk-color-ink);
+  --yk-action: var(--yk-color-blue-600);
+  --yk-action-hover: var(--yk-color-blue-700);
+  --yk-action-tint: var(--yk-color-blue-50);
+  --yk-on-action: var(--yk-color-white);
+  --yk-focus: var(--yk-color-blue-600);
+  --yk-focus-field: rgba(36, 64, 216, 0.22);
+  --yk-selected: var(--yk-color-ink);
+  --yk-on-selected: var(--yk-color-white);
+  --yk-risk: var(--yk-color-red-700);
+  --yk-on-risk: var(--yk-color-white);
+  --yk-risk-tint: var(--yk-color-red-50);
+  --yk-verified: var(--yk-color-green-700);
+  --yk-on-verified: var(--yk-color-white);
+  --yk-verified-tint: var(--yk-color-green-50);
+  --yk-disabled-bg: var(--yk-color-stone-200);
+  --yk-disabled-text: var(--yk-color-stone-500);
+  --yk-dark-bg: var(--yk-color-coal-900);
+  --yk-on-dark: var(--yk-color-white);
+  --yk-mark-on-dark: var(--yk-color-blue-300);
+  --yk-dark-watermark: var(--yk-color-coal-800);
+  --yk-code-bg: var(--yk-color-ink);
+  --yk-code-text: var(--yk-color-paper);
+  --yk-code-muted: var(--yk-color-stone-300);
+  --yk-scrim: rgba(26, 24, 22, 0.45);
+  --yk-glass: rgba(255, 255, 255, 0.62);
+  --yk-glass-border: rgba(26, 24, 22, 0.08);
+  --yk-series-1: var(--yk-color-blue-600);
+  --yk-series-2: var(--yk-color-ochre-600);
+  --yk-series-3: var(--yk-color-teal-500);
+  --yk-severity-critical: var(--yk-color-red-700);
+  --yk-severity-high: var(--yk-color-red-500);
+  --yk-severity-medium: var(--yk-color-stone-700);
+  --yk-severity-low: var(--yk-color-stone-500);
+  --yk-chart-grid: var(--yk-color-stone-200);
+  --yk-chart-axis: var(--yk-color-stone-500);
+
+  /* Typographie. */
+  --yk-font-text: Inter, system-ui, sans-serif;
+  --yk-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --yk-font-brand: Geist, sans-serif;
+  --yk-weight-regular: 400;
+  --yk-weight-medium: 500;
+  --yk-weight-semibold: 600;
+  --yk-weight-bold: 700;
+  --yk-text-display: 46px;
+  --yk-leading-display: 1.08;
+  --yk-tracking-display: -0.03em;
+  --yk-text-h1: 36px;
+  --yk-leading-h1: 1.15;
+  --yk-tracking-h1: -0.02em;
+  --yk-text-h2: 28px;
+  --yk-leading-h2: 1.2;
+  --yk-tracking-h2: -0.015em;
+  --yk-text-h3: 20px;
+  --yk-leading-h3: 1.3;
+  --yk-tracking-h3: -0.01em;
+  --yk-text-lead: 17px;
+  --yk-leading-lead: 1.5;
+  --yk-tracking-lead: 0em;
+  --yk-text-body: 16px;
+  --yk-leading-body: 1.5;
+  --yk-tracking-body: 0em;
+  --yk-text-ui: 15px;
+  --yk-leading-ui: 1.5;
+  --yk-tracking-ui: 0em;
+  --yk-text-small: 13px;
+  --yk-leading-small: 1.45;
+  --yk-tracking-small: 0em;
+  --yk-text-caption: 12px;
+  --yk-leading-caption: 1.3;
+  --yk-tracking-caption: 0em;
+  --yk-text-label: 11px;
+  --yk-leading-label: 1.4;
+  --yk-tracking-label: 0.08em;
+  --yk-text-code: 13px;
+  --yk-leading-code: 1.7;
+  --yk-tracking-code: 0em;
+
+  /* Espacements, base 4. */
+  --yk-space-1: 4px;
+  --yk-space-2: 8px;
+  --yk-space-3: 12px;
+  --yk-space-4: 16px;
+  --yk-space-5: 20px;
+  --yk-space-6: 24px;
+  --yk-space-8: 32px;
+  --yk-space-10: 40px;
+  --yk-space-12: 48px;
+  --yk-space-16: 64px;
+
+  /* Tailles. */
+  --yk-size-control-md: 44px;
+  --yk-size-control-sm: 36px;
+  --yk-size-control-xs: 28px;
+  --yk-size-badge: 24px;
+  --yk-size-icon: 20px;
+  --yk-size-icon-sm: 16px;
+  --yk-size-icon-lg: 32px;
+  --yk-size-track: 4px;
+  --yk-size-thumb: 20px;
+  --yk-size-target-min: 44px;
+  --yk-size-container: 1100px;
+  --yk-size-panel-sm: 224px;
+  --yk-size-sidebar: 256px;
+  --yk-size-panel-md: 320px;
+  --yk-size-panel-lg: 480px;
+  --yk-size-panel-xl: 640px;
+  --yk-size-scroll-max: 480px;
+
+  /* Arrondis et bordures. */
+  --yk-radius-2xs: 2px;
+  --yk-radius-xs: 6px;
+  --yk-radius-sm: 9px;
+  --yk-radius-md: 12px;
+  --yk-radius-lg: 14px;
+  --yk-radius-xl: 16px;
+  --yk-radius-2xl: 24px;
+  --yk-radius-full: 999px;
+  --yk-border-width-hairline: 1px;
+  --yk-border-width-strong: 1.5px;
+  --yk-border-width-underline: 2px;
+
+  /* Ombres et flous : aucun. Un élément flottant se détache par un filet encre. */
+  --yk-shadow: none;
+  --yk-blur: 0;
+
+  /* Superposition. */
+  --yk-z-base: 0;
+  --yk-z-sticky: 100;
+  --yk-z-dropdown: 200;
+  --yk-z-scrim: 300;
+  --yk-z-modal: 400;
+  --yk-z-toast: 500;
+  --yk-z-tooltip: 600;
+
+  /* Mouvement. */
+  --yk-duration-press: 160ms;
+  --yk-duration-hover: 150ms;
+  --yk-duration-popover: 180ms;
+  --yk-duration-panel: 240ms;
+  --yk-duration-fade: 200ms;
+  --yk-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --yk-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --yk-press-scale: 0.97;
+}
+
+/* Sous 640 px, les titres se réduisent. */
+@media (max-width: 639px) {
+  :root {
+    --yk-text-display: 34px;
+    --yk-text-h1: 28px;
+    --yk-text-h2: 24px;
+    --yk-text-lead: 16px;
+  }
+}
+
+/* Mouvement réduit : plus de déplacement, des fondus seulement. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --yk-press-scale: 1;
+  }
+}

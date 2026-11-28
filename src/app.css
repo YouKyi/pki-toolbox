@@ -1,42 +1,18 @@
 /*
- * youkyi · DA v2, https://git.youkyi.net/youkyi-brand (brand.md 1.0.0)
- * Neutres mats + orange unique. Le RAYON est la forme par défaut ; la pente
- * 1/Φ² ≈ 21° n'est plus qu'une signature (wordmark, frontière de masses,
- * semis de fond) et ne gouverne plus aucun contrôle.
- * L'élévation se joue à la VALEUR (rampe de surfaces), pas au motif.
- * Les rampes Tailwind slate/teal/… sont remappées sur les tokens de la charte,
- * si bien que les pages outils héritent de la DA sans modification.
+ * youkyi · identité 4 (youkyi-brand v3.0.0, design system 4.1.3).
+ * Un seul bleu, celui de l'action. Inter pour les titres et le texte, IBM Plex
+ * Mono pour les données. Aucun effet : ni ombre, ni flou, ni dégradé, ni motif.
+ *
+ * Les valeurs viennent de lib/styles/youkyi-tokens.css, copie du dépôt de
+ * marque. Ce fichier n'ajoute que deux choses : le thème sombre, que la marque
+ * n'a pas encore (youkyi-brand#11), et la correspondance des rampes Tailwind
+ * sur les rôles de la charte, pour que les pages outils suivent sans réécrire
+ * leur markup.
  */
 
-/* Fontes self-hosted (souveraineté / RGPD, zéro requête tierce · licences OFL). */
-@font-face {
-	font-family: 'Space Grotesk';
-	font-style: normal;
-	font-weight: 700;
-	font-display: swap;
-	src: url('/fonts/space-grotesk-700.woff2') format('woff2');
-}
-@font-face {
-	font-family: 'Poppins';
-	font-style: normal;
-	font-weight: 500;
-	font-display: swap;
-	src: url('/fonts/poppins-500.woff2') format('woff2');
-}
-@font-face {
-	font-family: 'Poppins';
-	font-style: normal;
-	font-weight: 600;
-	font-display: swap;
-	src: url('/fonts/poppins-600.woff2') format('woff2');
-}
-@font-face {
-	font-family: 'Poppins';
-	font-style: normal;
-	font-weight: 700;
-	font-display: swap;
-	src: url('/fonts/poppins-700.woff2') format('woff2');
-}
+@import './lib/styles/youkyi-tokens.css';
+
+/* Polices self-hosted (souveraineté, RGPD, zéro requête tierce · licences OFL). */
 @font-face {
 	font-family: 'Inter';
 	font-style: normal;
@@ -50,6 +26,13 @@
 	font-weight: 500;
 	font-display: swap;
 	src: url('/fonts/inter-500.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Inter';
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+	src: url('/fonts/inter-600.woff2') format('woff2');
 }
 @font-face {
 	font-family: 'IBM Plex Mono';
@@ -67,467 +50,336 @@
 }
 
 @import 'tailwindcss';
+/* Les composants du design system, dans la couche `components` : un utilitaire
+   Tailwind posé sur un élément `.yk-…` garde la main. */
+@import './lib/styles/youkyi-components.css' layer(components);
 @plugin '@tailwindcss/typography';
 
-/* Light is the default (DA: « clair par défaut + sombre signature »);
-   dark mode is driven by a `.dark` class on <html>. */
+/* Clair par défaut ; le sombre se pose par une classe `.dark` sur <html>. */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-	/* ---- typographies de la charte ---- */
-	--font-sans: 'Inter', system-ui, sans-serif;
-	--font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-	--font-head: 'Poppins', system-ui, sans-serif;
-	--font-display: 'Space Grotesk', system-ui, sans-serif;
+	--font-sans: var(--yk-font-text);
+	--font-mono: var(--yk-font-mono);
 
-	/* ---- neutres mats (rampe slate → papier/encre youkyi) ----
-	   Une seule rampe sert les deux thèmes : les crans bas portent le clair,
-	   les crans hauts le sombre, via les variantes `dark:` du markup. */
-	--color-slate-50: #f8f7f4; /* --yk-bg clair · fond de page */
-	--color-slate-100: #f2efe9; /* --yk-surf-2 clair · plan au-dessus, survol */
-	--color-slate-200: #e2ded6; /* --yk-line · filet clair */
-	--color-slate-300: #c9c3b8; /* --yk-line-strong · filet fort clair */
-	--color-slate-400: #98938b; /* --yk-muted sombre */
-	--color-slate-500: #6e6a63; /* --yk-muted clair */
-	--color-slate-600: #57534c; /* --yk-ink-2 clair · texte secondaire */
-	--color-slate-700: #3a342e; /* texte appuyé clair · filet fort sombre */
-	/* v2 · EN SOMBRE LE FILET EST RELATIF, PAS ABSOLU : un voile blanc
-	   translucide se recalcule sur la surface qu'il borde, et les deux échelles
-	   (filets / élévation) ne peuvent plus se désynchroniser. Ce cran ne sert
-	   qu'en mode sombre (`dark:border-slate-800`, `dark:bg-slate-800`). */
-	--color-slate-800: rgb(255 255 255 / 0.11);
-	--color-slate-900: #211e1b; /* --yk-surf-1 sombre · encre en texte clair */
-	--color-slate-950: #131211; /* --yk-bg sombre */
+	/* La charte n'a pas de 700 : un titre est en demi-gras. */
+	--font-weight-bold: 600;
 
-	/* ---- l'orange unique (rampe teal → accent youkyi) ----
-	   v2 · territoire réduit à cinq emplois. Les crans bas ne sont donc PLUS
-	   des teintes orangées : un aplat orange pâle (pastille d'icône, fond de
-	   badge) est refusé par la charte. Ils retombent sur la rampe de surfaces. */
-	--color-teal-50: #f2efe9; /* neutralisé → --yk-surf-2 */
-	--color-teal-100: #eae6de; /* neutralisé → --yk-surf-3 */
-	--color-teal-200: #e2ded6; /* neutralisé → --yk-line */
-	--color-teal-300: #ff8f5c; /* accent-texte sombre (AAA sur #131211) */
-	--color-teal-400: #ff6a2e; /* accent sombre */
-	--color-teal-500: #b4380a; /* --yk-accent-deep · remplissage de bouton (AA) */
-	--color-teal-600: #d6470d; /* --yk-accent · arête, focus, soulignement */
-	--color-teal-700: #af3a0b; /* --yk-accent-txt · texte AA sur clair (5,7:1) */
-	--color-teal-800: #8f2f09;
-	--color-teal-900: #6f2507;
+	/* ---- neutres (rampe slate → papier, pierre, encre) ----
+	   Les crans bas portent le clair, les crans hauts le sombre, via les
+	   variantes `dark:` du markup. */
+	--color-slate-50: #f8f7f4; /* papier · yk-bg */
+	--color-slate-100: #f2f0ec;
+	--color-slate-200: #e2ded6; /* pierre 200 · yk-border */
+	--color-slate-300: #c9c3b8; /* pierre 300 */
+	--color-slate-400: #9a938a; /* texte léger en sombre */
+	--color-slate-500: #666259; /* pierre 600 · yk-text-subtle, AA sur papier */
+	--color-slate-600: #57534c; /* pierre 700 · yk-text-muted */
+	--color-slate-700: #3a342e;
+	--color-slate-800: rgb(255 255 255 / 0.11); /* filet en sombre, relatif à la surface */
+	--color-slate-900: #211e1b; /* surface en sombre */
+	--color-slate-950: #131211; /* fond en sombre */
 
-	/* ---- vert de conformité (rampe emerald) ----
-	   v2 · défini en oklch à la MÊME clarté que l'orange, chroma un cran en
-	   dessous pour que l'orange reste le signal le plus fort. Emploi « conforme,
-	   vérifié, prouvé » en remplissage de pastille, jamais en texte courant :
-	   les crans bas sont donc neutres. */
-	--color-emerald-50: #f2efe9;
-	--color-emerald-100: #eae6de;
-	--color-emerald-200: #e2ded6;
-	--color-emerald-300: oklch(0.703 0.16 149); /* ok sombre */
-	--color-emerald-400: oklch(0.703 0.16 149);
-	--color-emerald-500: oklch(0.597 0.15 149);
-	--color-emerald-600: oklch(0.597 0.15 149); /* ok clair */
-	--color-emerald-700: oklch(0.597 0.15 149);
-	--color-emerald-800: oklch(0.52 0.13 149);
+	/* ---- le bleu d'action (rampe teal) ----
+	   500 à 700 : l'action sur clair. 300 et 400 : l'action sur sombre. */
+	--color-teal-50: #eef1fd; /* yk-action-tint */
+	--color-teal-100: #e0e5fb;
+	--color-teal-200: #c3ccf7;
+	--color-teal-300: #a3b1ff;
+	--color-teal-400: #7f92ff; /* yk-mark-on-dark */
+	--color-teal-500: #2440d8; /* yk-action */
+	--color-teal-600: #2440d8;
+	--color-teal-700: #2440d8;
+	--color-teal-800: #1b33b8; /* yk-action-hover */
+	--color-teal-900: #0c1e9e;
 
-	/* ---- v2 · IL N'EXISTE PAS DE ROUGE HORS TERMINAL ----
-	   Une erreur se signale par l'orange ET son libellé (jamais la couleur
-	   seule). La rampe red est donc rabattue sur l'accent et les surfaces. */
-	--color-red-50: #f2efe9;
-	--color-red-100: #eae6de;
-	--color-red-200: #e2ded6;
-	--color-red-300: #ff8f5c;
-	--color-red-400: #ff6a2e;
-	--color-red-500: #b4380a;
-	--color-red-600: #b4380a;
-	--color-red-700: #af3a0b;
-	--color-red-800: #8f2f09;
+	/* ---- le rouge du risque et de l'erreur ---- */
+	--color-red-50: #f5e7e9;
+	--color-red-100: #f5e7e9;
+	--color-red-200: #e9c3c9;
+	--color-red-300: #f0a3ae;
+	--color-red-400: #e8828f;
+	--color-red-500: #c9566a;
+	--color-red-600: #9b0d23;
+	--color-red-700: #9b0d23;
+	--color-red-800: #7a0a1c;
 
-	/* ---- warn/beta : neutralisés. L'amber Tailwind (#b45309) est quasi
-	   indistinguable de --yk-accent-txt (#af3a0b) : ce serait un SECOND orange,
-	   contre la règle « orange unique ». On garde la distinction beta /
-	   coming-soon par la force de l'encre, le libellé portant le sens. ---- */
-	--color-amber-50: #f2efe9;
-	--color-amber-100: #eae6de;
-	--color-amber-200: #e2ded6;
-	--color-amber-300: #c9c3b8;
-	--color-amber-400: #98938b;
-	--color-amber-500: #6e6a63;
-	--color-amber-600: #3a342e;
-	--color-amber-700: #1a1816;
-	--color-amber-800: #1a1816;
+	/* ---- le vert de ce qui est vérifié ---- */
+	--color-emerald-50: #e9f2ed;
+	--color-emerald-100: #e9f2ed;
+	--color-emerald-200: #c4ddcf;
+	--color-emerald-300: #7ed0a4;
+	--color-emerald-400: #5bbf8a;
+	--color-emerald-500: #1f7a4d;
+	--color-emerald-600: #1f7a4d;
+	--color-emerald-700: #1f7a4d;
+	--color-emerald-800: #18603c;
 
-	/* ---- hors palette : info/chaîne re-neutralisés (un seul accent orange) ---- */
-	--color-cyan-50: #f2efe9;
-	--color-cyan-200: #e2ded6;
-	--color-cyan-300: #c9c3b8;
-	--color-cyan-500: #6e6a63;
-	--color-cyan-700: #57534c;
-	--color-cyan-800: #3a342e;
-	--color-sky-50: #f2efe9;
-	--color-sky-200: #e2ded6;
-	--color-sky-300: #c9c3b8;
-	--color-sky-400: #98938b;
-	--color-sky-500: #6e6a63;
-	--color-sky-600: #57534c;
-	--color-sky-700: #57534c;
-	--color-violet-50: #f2efe9;
-	--color-violet-200: #e2ded6;
-	--color-violet-300: #c9c3b8;
-	--color-violet-400: #98938b;
-	--color-violet-500: #6e6a63;
-	--color-violet-600: #57534c;
-	--color-violet-700: #57534c;
-
-	/* ---- couleurs sémantiques adossées aux tokens runtime ----
-	   Elles suivent le thème toutes seules (pas de variante `dark:` à écrire) :
-	   à préférer dans tout code neuf. `bg-surface-1`, `text-ink-2`, `border-line`… */
+	/* ---- rôles de la charte, qui suivent le thème tout seuls ----
+	   À préférer dans tout code neuf : `bg-surface-1`, `text-ink-2`… */
 	--color-page: var(--yk-bg);
-	--color-surface-1: var(--yk-surf-1);
-	--color-surface-2: var(--yk-surf-2);
-	--color-surface-3: var(--yk-surf-3);
-	--color-ink: var(--yk-ink);
-	--color-ink-2: var(--yk-ink-2);
-	--color-ink-3: var(--yk-ink-3);
-	--color-line: var(--yk-line);
-	--color-line-strong: var(--yk-line-strong);
-	--color-accent: var(--yk-accent);
-	--color-accent-txt: var(--yk-accent-txt);
-	--color-ok: var(--yk-ok);
-	--color-ink-solid: var(--yk-ink-solid);
-	--color-on-ink: var(--yk-on-ink);
+	--color-surface-1: var(--yk-surface);
+	--color-surface-2: var(--pkt-surface-sunk);
+	--color-surface-3: var(--pkt-surface-recess);
+	--color-ink: var(--yk-text);
+	--color-ink-2: var(--yk-text-muted);
+	--color-ink-3: var(--yk-text-subtle);
+	--color-line: var(--yk-border);
+	--color-line-strong: var(--yk-border-control);
+	--color-action: var(--yk-action);
+	--color-risk: var(--yk-risk);
+	--color-verified: var(--yk-verified);
+	--color-warning: var(--pkt-warning);
 
-	/* ---- v2 · LE RAYON EST LA FORME PAR DÉFAUT ----
-	   Il suit la hauteur (~0,30 × h) pour que la courbure paraisse constante
-	   d'un contrôle à l'autre. La pilule est RÉSERVÉE aux formes rondes par
-	   nature (piste de switch, progression, pastille). Un rayon hors de cette
-	   échelle est un bug. Correspondance avec l'échelle de la charte :
-	   xs = --r-check · sm = --r-xs · md = --r-control-sm · lg = --r-control ·
-	   xl = --r-card · 2xl+ = --r-plan. */
-	--radius-xs: 6px;
-	--radius-sm: 8px;
-	--radius-md: 9px;
-	--radius-lg: 12px;
-	--radius-xl: 16px;
-	--radius-2xl: 24px;
-	--radius-3xl: 24px;
-	--radius-4xl: 24px;
+	/* ---- arrondis de la charte ---- */
+	--radius-xs: var(--yk-radius-xs); /* 6 · badge, case à cocher */
+	--radius-sm: var(--yk-radius-sm); /* 9 · étiquette, ligne de menu */
+	--radius-md: var(--yk-radius-sm);
+	--radius-lg: var(--yk-radius-md); /* 12 · bouton */
+	--radius-xl: var(--yk-radius-xl); /* 16 · carte */
+	--radius-2xl: var(--yk-radius-2xl);
+	--radius-3xl: var(--yk-radius-2xl);
+	--radius-4xl: var(--yk-radius-2xl);
 
-	/* ---- v2 · l'ombre revient, mais TOUJOURS avec un décalage vertical ----
-	   Une ombre sans décalage est un halo, donc une décoration : interdite.
-	   Les valeurs pointent sur les tokens runtime, donc elles suivent le thème. */
-	--shadow-2xs: var(--yk-shadow-1);
-	--shadow-xs: var(--yk-shadow-1);
-	--shadow-sm: var(--yk-shadow-1);
-	--shadow-md: var(--yk-shadow-2);
-	--shadow-lg: var(--yk-shadow-2);
-	--shadow-xl: var(--yk-shadow-2);
+	/* ---- aucune ombre : un élément qui flotte se détache par un filet ---- */
+	--shadow-2xs: none;
+	--shadow-xs: none;
+	--shadow-sm: none;
+	--shadow-md: none;
+	--shadow-lg: none;
+	--shadow-xl: none;
+	--shadow-2xl: none;
 }
 
-/* Tokens runtime de la charte, thémables. Source : design-system/tokens/. */
+/* Deux plans que la charte n'a pas en jeton, dérivés de ses rôles : un fond
+   légèrement enfoncé (survol, pastille d'icône) et un creux (piste). */
 :root {
-	--yk-bg: #f8f7f4;
-	--yk-ink: #1a1816;
-	--yk-ink-2: #57534c;
-	--yk-ink-3: #666259;
-	--yk-line: #e2ded6;
-	--yk-line-strong: #c9c3b8;
+	--pkt-surface-sunk: color-mix(in srgb, var(--yk-text) 4%, var(--yk-surface));
+	--pkt-surface-recess: color-mix(in srgb, var(--yk-text) 8%, var(--yk-surface));
 
-	/* rampe d'élévation · c'est la VALEUR qui sépare les plans, pas l'ombre.
-	   Un filet 1px seulement quand deux plans de même valeur se touchent :
-	   filet OU ombre, jamais les deux. */
-	--yk-surf-1: #ffffff; /* plan posé sur la page */
-	--yk-surf-2: #f2efe9; /* plan au-dessus du précédent */
-	--yk-surf-3: #eae6de; /* creux : champ pressé, piste */
-
-	--yk-accent: #d6470d;
-	--yk-accent-deep: #b4380a; /* remplissage sous libellé blanc < 16px */
-	--yk-accent-txt: #af3a0b;
-	--yk-on-accent: #ffffff;
-
-	--yk-ok: oklch(0.597 0.15 149);
-	--yk-on-ok: #ffffff;
-
-	/* chrome flottant : LA seule surface en verre (barre de nav, panneau
-	   au-dessus du contenu). Jamais une carte, jamais un champ, jamais un
-	   fond de section. */
-	--yk-chrome: rgb(255 255 255 / 0.62);
-	--yk-chrome-panel: rgb(255 255 255 / 0.94);
-	--yk-chrome-line: rgb(26 24 22 / 0.08);
-	--yk-chrome-blur: 20px;
-
-	--yk-shadow-1: 0 1px 2px rgb(26 24 22 / 0.05), 0 10px 24px -14px rgb(26 24 22 / 0.18);
-	--yk-shadow-2: 0 2px 4px rgb(26 24 22 / 0.06), 0 18px 40px -22px rgb(26 24 22 / 0.22);
-
-	/* encre matérielle · VERROUILLÉE : une masse d'encre reste sombre dans tous
-	   les thèmes, comme le terminal. */
-	--yk-ink-solid: #1a1816;
-	--yk-on-ink: #f8f7f4;
-	--yk-on-ink-muted: rgb(248 247 244 / 0.62);
-	--yk-on-ink-accent: #ff8f5c;
-
-	/* rayons de la charte, pour le CSS hors utilitaires Tailwind */
-	--r-control-sm: 9px;
-	--r-control: 12px;
-	--r-field: 14px;
-	--r-card: 16px;
-	--r-plan: 24px;
-	--r-xs: 8px;
-	--r-check: 6px;
-	--r-pill: 999px;
-
-	/* la pente : signature, plus jamais un contrôle */
-	--phi: 0.382;
-	--phi-angle: 20.9deg;
-
-	/* retour à l'appui (v2) */
-	--dur-press: 90ms;
-	--press-scale: 0.985;
+	/* L'avertissement, que la charte n'a pas encore (youkyi-brand#12) : orange,
+	   entre l'information et le risque. Le rouge reste aux erreurs et aux vrais
+	   problèmes (expiré, CRL en retard, chaîne qui ne tient pas, requête sortie
+	   de la page). AA sur yk-surface et yk-bg dans les deux thèmes. */
+	--pkt-warning: #c2410c;
 }
 
+/* ---- densité de l'outil ----
+   La charte est dessinée pour des pages qu'on lit ; pki-toolbox est un outil
+   qu'on parcourt, avec des cartes longues et des valeurs denses. La typo
+   descend d'un cran et les contrôles passent à 40px au pointeur fin. Au doigt,
+   ils gardent les 44px de la charte (règle 8). Toutes les valeurs restent sur
+   l'échelle de la charte, seuls les crans choisis changent. */
+:root {
+	--yk-text-h1: 30px;
+	--yk-text-h2: 22px;
+	--yk-text-h3: 17px;
+	--yk-text-lead: 16px;
+	--yk-text-body: 15px;
+	--yk-text-ui: 14px;
+	--yk-size-control-md: 40px;
+	--yk-size-control-sm: 32px;
+	--yk-size-control-xs: 26px;
+}
+@media (max-width: 639px) {
+	:root {
+		--yk-text-h1: 26px;
+		--yk-text-h2: 20px;
+	}
+}
+@media (pointer: coarse) {
+	:root {
+		--yk-size-control-md: 44px;
+		--yk-size-control-sm: 36px;
+		--yk-size-control-xs: 28px;
+	}
+}
+
+/* Dans la couche des composants, après eux : un utilitaire posé sur l'élément
+   (`p-0` sur une carte à bandeau) garde la main. */
+@layer components {
+	.yk-card {
+		padding: var(--yk-space-4) var(--yk-space-5);
+	}
+	.yk-meta__key,
+	.yk-meta__val {
+		padding-block: var(--yk-space-2);
+	}
+	/* Sans filet encre d'ouverture ni de fermeture : sous un titre de section
+	   et au bord d'une carte, il doublait le filet qui sépare déjà les
+	   sections. Seuls les filets fins entre les lignes restent. */
+	.yk-meta {
+		border-bottom: 0;
+	}
+
+	/* Variantes « avertissement », calquées sur les variantes « risque » du
+	   design system, pour le rôle orange défini plus haut. */
+	.yk-badge--warning {
+		border-color: var(--pkt-warning);
+		color: var(--pkt-warning);
+	}
+	.yk-alert--warning {
+		border-color: var(--pkt-warning);
+	}
+	.yk-marker--warning {
+		color: var(--pkt-warning);
+	}
+	.yk-field--warning .yk-field__box {
+		border-width: var(--yk-border-width-strong);
+		border-color: var(--pkt-warning);
+	}
+	.yk-meta > :nth-child(-n + 2) {
+		border-top: 0;
+	}
+	/* La table de rapport suit la même règle : pas de filet encre sous l'en-tête
+	   ni sous la dernière ligne, seulement les filets fins entre les lignes. */
+	.yk-table thead th {
+		border-bottom-color: var(--yk-border);
+	}
+	.yk-table tbody tr:last-child > * {
+		border-bottom: 0;
+	}
+	.yk-meta__key {
+		padding-top: calc(
+			var(--yk-space-2) +
+				(
+					var(--yk-text-ui) * var(--yk-leading-ui) - var(--yk-text-label) * var(--yk-leading-label)
+				) /
+				2
+		);
+	}
+}
+
+/* ---- thème sombre ----
+   Dérivé ici en attendant youkyi-brand#11 : mêmes rôles, valeurs sombres,
+   contrastes AA vérifiés sur yk-bg et yk-surface. Le bleu d'action devient le
+   bleu clair du Y sur fond sombre ; un bouton plein garde un texte encre. */
 .dark {
 	--yk-bg: #131211;
-	--yk-ink: #f2f0ec;
-	--yk-ink-2: #b5afa6; /* 6,8:1 sur --yk-surf-3 */
-	--yk-ink-3: #9a938a; /* 4,9:1 sur --yk-surf-3 */
-	/* filets relatifs : un hex fixe tomberait dans la plage des surfaces dès
-	   qu'on touche à la rampe d'élévation, et le filet disparaîtrait. */
-	--yk-line: rgb(255 255 255 / 0.11);
-	--yk-line-strong: rgb(255 255 255 / 0.22);
-
-	/* surf-1 doit rester AU-DESSUS de --yk-ink-solid (#1a1816, verrouillé),
-	   sinon la masse encre se confond avec un simple plan. */
-	--yk-surf-1: #211e1b;
-	--yk-surf-2: #282522;
-	--yk-surf-3: #2e2a26;
-
-	--yk-accent: #ff6a2e;
-	--yk-accent-deep: #ff6a2e; /* en sombre le remplissage reprend l'orange */
-	--yk-accent-txt: #ff8f5c;
-	--yk-on-accent: #1d0e04;
-
-	--yk-ok: oklch(0.703 0.16 149);
-	--yk-on-ok: #08150a;
-
-	--yk-chrome: rgb(26 25 23 / 0.58);
-	--yk-chrome-panel: rgb(31 29 27 / 0.95);
-	--yk-chrome-line: rgb(255 255 255 / 0.12);
-
-	/* en sombre l'ombre ne se lit presque pas : elle sert de profondeur, pas de
-	   séparation (la séparation, c'est la valeur). */
-	--yk-shadow-1: 0 1px 2px rgb(0 0 0 / 0.45), 0 10px 26px -14px rgb(0 0 0 / 0.65);
-	--yk-shadow-2: 0 2px 4px rgb(0 0 0 / 0.5), 0 18px 44px -22px rgb(0 0 0 / 0.75);
+	--yk-surface: #211e1b;
+	--yk-text: #f2f0ec;
+	--yk-text-muted: #b5afa6;
+	--yk-text-subtle: #9a938a;
+	--yk-border: rgb(255 255 255 / 0.11);
+	--yk-border-control: #857f76;
+	--yk-border-strong: #f2f0ec;
+	--yk-action: #7f92ff;
+	--yk-action-hover: #a3b1ff;
+	--yk-action-tint: rgb(127 146 255 / 0.14);
+	--yk-on-action: #131211;
+	--yk-focus: #7f92ff;
+	--yk-focus-field: rgb(127 146 255 / 0.3);
+	--yk-selected: #f2f0ec;
+	--yk-on-selected: #131211;
+	--yk-risk: #e8828f;
+	--yk-on-risk: #131211;
+	--yk-risk-tint: rgb(232 130 143 / 0.14);
+	--yk-verified: #5bbf8a;
+	--yk-on-verified: #131211;
+	--yk-verified-tint: rgb(91 191 138 / 0.14);
+	--pkt-warning: #fb923c;
+	--yk-disabled-bg: rgb(255 255 255 / 0.08);
+	--yk-disabled-text: #857f76;
+	--yk-code-bg: #0b0a09;
+	--yk-scrim: rgb(0 0 0 / 0.6);
 }
 
 html {
-	color-scheme: light dark;
-	/* The navigation bar is sticky chrome 56px tall, so anything scrolled into
-	   view (an anchor, or the result region taking focus after a decode) would
-	   land underneath it. Reserve the bar plus a breath. */
+	color-scheme: light;
+	/* La barre de navigation est collante et haute de 56px : tout ce qui défile
+	   jusqu'à la vue (une ancre, la zone de résultat qui prend le focus après un
+	   décodage) passerait dessous. On réserve la barre plus une respiration. */
 	scroll-padding-top: 4.5rem;
+}
+html.dark {
+	color-scheme: dark;
 }
 
 body {
-	@apply bg-slate-50 text-slate-900 antialiased;
-	font-family: var(--font-sans);
+	background: var(--yk-bg);
+	color: var(--yk-text);
+	font-family: var(--yk-font-text);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
 }
 
-:where(.dark) body {
-	@apply bg-slate-950 text-slate-100;
-}
-
-/* Titres en Poppins (charte : --font-head), corps en Inter. */
 h1,
 h2,
 h3,
 h4,
 h5,
 h6 {
-	font-family: var(--font-head);
-	letter-spacing: -0.2px;
+	font-family: var(--yk-font-text);
+	font-weight: var(--yk-weight-semibold);
+	letter-spacing: -0.01em;
+	text-wrap: pretty;
 }
 
-/* ---- rayons par défaut des contrôles natifs ----
-   La v1 imposait `border-radius: 0` à tout ; la v2 abandonne cette règle. Les
-   contrôles qui ne portent pas d'utilitaire `rounded-*` prennent ici leur cran
-   de l'échelle, pour qu'un champ et un bouton restent de la même famille. */
-input:not([type='checkbox']):not([type='radio']):not([type='range']),
-textarea,
-select {
-	border-radius: var(--r-field);
-}
-input[type='checkbox'],
-input[type='radio'] {
-	border-radius: var(--r-check);
-}
-input[type='radio'],
-progress,
-input[type='range'] {
-	border-radius: var(--r-pill);
+/* Règles globales dans la couche `base` : un composant du design system
+   (`.yk-field__input:focus`, `.yk-menu__item:focus-visible`) les remplace
+   sans conflit de spécificité, au lieu d'hériter d'un second contour. */
+@layer base {
+	/* ---- arrondis par défaut des contrôles natifs ---- */
+	input:not([type='checkbox']):not([type='radio']):not([type='range']),
+	textarea,
+	select {
+		border-radius: var(--yk-radius-md);
+	}
+	input[type='checkbox'] {
+		border-radius: var(--yk-radius-xs);
+	}
+	input[type='radio'],
+	progress,
+	input[type='range'] {
+		border-radius: var(--yk-radius-full);
+	}
+
+	/* Le placeholder est piloté par les rôles, jamais laissé au navigateur : son
+	   défaut est une opacité qui tombe sous 4,5:1 dans les deux thèmes. */
+	input::placeholder,
+	textarea::placeholder {
+		color: var(--yk-text-subtle);
+		opacity: 1;
+	}
+
+	/* Focus au clavier : trait plein de 2px, décalé de 2px (WCAG 2.4.7). */
+	:focus-visible {
+		outline: 2px solid var(--yk-focus);
+		outline-offset: 2px;
+	}
 }
 
-/* Pastille d'icône : cran contrôle de l'échelle (le glyphe respire dans un
-   carré doux, sans jamais devenir une pilule). */
+/* Pastille d'icône. */
 .yk-chip {
-	border-radius: var(--r-control);
-}
-
-/* Le placeholder est piloté par les tokens, jamais laissé au navigateur : son
-   défaut est une opacité appliquée à la couleur du texte, qui tombe sous 4,5:1
-   dans les deux thèmes. Cran tertiaire de la rampe d'encre, opacité pleine.
-   Règle globale plutôt qu'utilitaire, car ::placeholder ne s'exprime pas en
-   style inline et tout champ futur doit en hériter. */
-input::placeholder,
-textarea::placeholder {
-	color: var(--yk-ink-3);
-	opacity: 1;
-}
-
-/* ---- v2 · chrome flottant en verre ----
-   Réservé à la barre de navigation et aux panneaux posés au-dessus du contenu.
-   Repli opaque si le navigateur ne sait pas flouter l'arrière-plan. */
-.yk-chrome {
-	background: var(--yk-surf-1);
-	border-color: var(--yk-chrome-line);
-}
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-	.yk-chrome {
-		background: var(--yk-chrome);
-		-webkit-backdrop-filter: blur(var(--yk-chrome-blur)) saturate(140%);
-		backdrop-filter: blur(var(--yk-chrome-blur)) saturate(140%);
-	}
-	/* Un panneau n'est pas une barre. La barre flotte au-dessus du fond de page
-	   et peut se permettre d'être très translucide ; un panneau se pose sur du
-	   TEXTE, et la même valeur y laisse lire les lignes du dessous à travers les
-	   siennes. Même matière, même flou, ground bien plus dense. */
-	.yk-chrome--panel {
-		background: var(--yk-chrome-panel);
-	}
-}
-
-/* ---- v2 · semis de seuil ----
-   Signature à la pente 1/Φ², LOCALISÉE et FONDUE : elle marque la bascule
-   d'une zone à une autre et se dissout avant d'occuper la surface. Jamais un
-   fond plein. Asset : static/taille-pattern.svg (design-system/assets). */
-.yk-semis::before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	pointer-events: none;
-	background-image: url('/taille-pattern.svg');
-	background-size: 64px 44px;
-	opacity: 0.5;
-	mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
-	-webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
-}
-
-/* ---- cible tactile ----
-   La boîte est agrandie pour de vrai, le glyphe reste petit et centré. Une
-   variante en pseudo-élément débordant a été essayée puis abandonnée : ce que
-   l'élément peint hors de sa boîte compte dans le `scrollWidth` du parent, donc
-   la garde responsive à 390px le signalait, à juste titre, comme du contenu
-   qui déborde. Une cible qu'on ne peut pas mesurer est une cible qu'on ne peut
-   pas garantir.
-
-   Déclarée dans la couche `components` : elle pose un `display`, et une règle
-   ordinaire écrite après l'import écraserait `lg:hidden` à spécificité égale :
-   c'est ce qui a fait réapparaître le bouton de menu mobile sur grand écran.
-   Dans cette couche, tout utilitaire reprend la main. */
-@layer components {
-	.yk-hit {
-		display: inline-grid;
-		place-items: center;
-		min-width: 44px;
-		min-height: 44px;
-	}
-}
-
-/* ---- v2 · tout élément pressable répond à l'appui ----
-   Le retour est instantané et se joue à la pression, pas au relâchement. */
-.yk-pressable {
-	transition: transform var(--dur-press) cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-.yk-pressable:active {
-	transform: scale(var(--press-scale));
-}
-
-/* Kicker mono en capitales : signature youkyi. */
-.yk-kicker {
-	font-family: var(--font-mono);
-	font-size: 10px;
-	letter-spacing: 2.5px;
-	text-transform: uppercase;
-}
-
-/* Wordmark « pki-toolbox_ » : Space Grotesk, underscore orange (emploi 5). */
-.yk-wordmark {
-	font-family: var(--font-display);
-	font-weight: 700;
-	letter-spacing: -0.5px;
-}
-.yk-wordmark u {
-	text-decoration: none;
-	color: var(--yk-accent);
-}
-
-/* ---- bloc terminal (signature technique de la charte) ----
-   Palette VERROUILLÉE : toujours sombre, même sur page claire, comme une
-   capture. Spec : brand/terminal-block.md. */
-.ykterm {
-	background: #131211;
-	border: 1px solid #3a342e;
-	border-radius: var(--r-card);
-	overflow: hidden;
-	font-family: var(--font-mono);
-}
-.ykterm__bar {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 7px;
-	background: #211e1b;
-	border-bottom: 1px solid #3a342e;
-	padding: 8px 12px;
-}
-.ykterm__dot {
-	width: 9px;
-	height: 9px;
-	border-radius: var(--r-pill);
-	background: #3a352f;
-	flex: none;
-}
-.ykterm__dot.live {
-	background: #ff6a2e;
-}
-/* Le titre s'enroule plutôt que de se tronquer : sur mobile, une ellipse
-   masquerait le seul libellé qui dit de quel artefact il s'agit. */
-.ykterm__title {
-	color: #98938b;
-	font-size: 12px;
-	margin-left: 6px;
-	min-width: 0;
-	overflow-wrap: anywhere;
-}
-.ykterm__body {
-	color: #f2f0ec;
-	overflow: auto;
-	white-space: pre;
-	font-size: 12px;
-	line-height: 1.75;
-	padding: 14px 16px;
+	border-radius: var(--yk-radius-md);
 }
 
 ::selection {
-	background: var(--yk-accent);
-	color: var(--yk-on-accent);
+	background: var(--yk-text);
+	color: var(--yk-bg);
 }
 
-/* Thin, theme-aware scrollbars for the sidebar and result panes. */
+/* Lien de texte : encre, souligné dans la couleur d'action. Un lien de
+   composant porte une classe et gère son propre état. */
+a:not([class]) {
+	color: var(--yk-text);
+	text-decoration: underline;
+	text-decoration-color: var(--yk-action);
+	text-decoration-thickness: var(--yk-border-width-underline);
+	text-underline-offset: 0.22em;
+	transition: color var(--yk-duration-hover) var(--yk-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+	a:not([class]):hover {
+		color: var(--yk-action);
+	}
+}
+
 * {
 	scrollbar-width: thin;
 }
 
-/* Tailwind v4 removed the default pointer cursor on buttons. Restore it so
-   interactive controls read as clickable. */
+/* Tailwind v4 a retiré le curseur main des boutons : on le rend. */
 button:not(:disabled),
 [role='button']:not([aria-disabled='true']),
 label[for],
@@ -535,22 +387,15 @@ summary {
 	cursor: pointer;
 }
 
-/* Native form controls take the brand orange instead of the browser blue. */
+/* Les contrôles natifs prennent le bleu d'action. */
 input[type='checkbox'],
 input[type='radio'],
 input[type='range'],
 progress {
-	accent-color: var(--yk-accent);
+	accent-color: var(--yk-action);
 }
 
-/* Anneau de focus : 2px décalé de 2px, jamais un halo diffus (emploi 2 de
-   l'orange). WCAG 2.4.7. */
-:focus-visible {
-	outline: 2px solid var(--yk-accent);
-	outline-offset: 2px;
-}
-
-/* Respect users who ask for reduced motion (WCAG 2.3.3). */
+/* Mouvement réduit : des fondus seulement (WCAG 2.3.3). */
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
