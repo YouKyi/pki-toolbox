@@ -95,6 +95,9 @@ tokens (`src/lib/styles/youkyi-tokens.css`), the design system blocks in use
 (`src/lib/styles/youkyi-components.css`), the fonts and the youkyi logo. Both
 stylesheets name the brand version in their header and are never edited by
 hand. To use a new component, add its block to `BLOCKS` in the script first.
+The script reads and checks every source before writing anything, runs from any
+directory, and refuses a youkyi-brand checkout with local changes unless
+`--allow-dirty` is given.
 
 What follows is only what pki-toolbox adds, adjusts or decides on top of the
 charter.
@@ -116,15 +119,20 @@ hairline.
 
 ## Layer order
 
-`src/app.css` loads, in order:
+The cascade is ordered by layers, not by position in `src/app.css`:
 
-1. the vendored tokens;
-2. Tailwind, then the vendored components inside `@layer components`, so a
-   Tailwind utility set on a `.yk-…` element keeps the last word;
-3. the global rules (control radii, placeholder, `:focus-visible`) inside
-   `@layer base`, so a component's own focus or outline (`.yk-field__input`,
-   `.yk-menu__item`) replaces them instead of stacking a second ring;
-4. the pki-toolbox additions below.
+1. `base`: every global rule (page ground, headings, control radii,
+   placeholder, `:focus-visible`, text links, the pointer cursor). A component's
+   own focus or outline (`.yk-field__input`, `.yk-menu__item`) and any utility
+   (`tracking-tight` on a heading) replace them instead of stacking on them.
+2. `components`: the vendored design system blocks, then the pki-toolbox
+   overrides and additions, which come later in the same layer and win at equal
+   specificity.
+3. `utilities`: Tailwind, so a utility set on a `.yk-…` element keeps the last
+   word.
+
+Outside the layers sit only the token definitions (`:root`, `.dark`), the
+`@font-face` rules and the reduced-motion rule.
 
 The Tailwind ramps are remapped onto the charter's roles, so older utilities
 still resolve to the identity: `slate` is the neutral ramp, `teal` the action
@@ -146,8 +154,12 @@ Dark) and derives a dark theme under `html.dark` by redefining the same `--yk-�
 roles: ground `#131211`, surface `#211E1B`, text `#F2F0EC`, hairlines as a
 translucent white veil that tracks the surface they border. The action blue
 becomes the light blue of the Y on a dark ground (`#7F92FF`); a filled button
-keeps an ink label. Red and green are lightened to stay AA. Every component
-follows without a `dark:` variant, because components only read roles.
+keeps an ink label. Red and green are lightened to stay AA, and the pale action
+tint drops to 10% so a blue badge stays at 4.5:1 on the sunken plane of a
+verdict band. Components follow without a `dark:` variant, because they only
+read roles. The exceptions are images that cannot read a role: the footer logo
+swaps between the brand's ink and white files, and the product mark takes a
+hairline in dark, where its ink plate is the bar's own ground.
 
 ### Warning role (youkyi-brand#12)
 
@@ -181,7 +193,10 @@ choosing other steps on the charter's own scales:
   title 17px, lead 16px, body 15px, controls 14px;
 - controls at 40px under a fine pointer, 32px and 26px for the small sizes; under
   a coarse pointer they return to the charter's 44px, 36px and 28px (rule 8);
-- cards padded 16px by 20px; key/value rows padded 8px instead of 12px;
+- cards padded 16px by 20px; key/value rows padded 8px instead of 12px on two
+  columns, and stacked under 640px with the key held close to its value;
+- body text back to 16px under a coarse pointer, below which iOS Safari zooms
+  into a touched field;
 - no ink hairline opening or closing a key/value block or a report table: under a
   section title it doubled the hairline that already separates sections. The
   light hairlines between rows stay.
@@ -233,6 +248,10 @@ Decisions taken against a closer reading of the charter:
   The blue stays for action.
 - **The icon chip** (`.yk-chip`) has no charter equivalent and stays: a neutral
   rounded square behind a tool glyph.
+- **The PEM box lights up for the text area only.** The field frame also holds
+  the proof strip and the key veil; focusing **Verify** or **Clear it** keeps the
+  frame in its state (neutral, error or warning) and shows the button's own
+  outline. A field in warning, like one in error, turns blue while focused.
 
 ## Product behaviour
 
@@ -269,7 +288,9 @@ change.
 ## Guards
 
 - No element may render content wider than its box at 390px:
-  `e2e/responsive.spec.ts` fails the pipeline for it. A charter component that
+  `e2e/responsive.spec.ts` fails the pipeline for it. The same spec decodes a CRL
+  with a 20-octet serial and checks that no column hides another: under 640px
+  the report table scrolls with its first column instead of pinning it. A charter component that
   enlarges its hit area with a pseudo-element overflowing sideways (an icon
   button in `--sm`) trips it; use the full-size control instead.
 - No font, script or image from a third-party origin: every asset is served from
