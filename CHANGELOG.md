@@ -10,6 +10,8 @@ dependency at its latest version.
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-11-28
+
 ### Changed
 
 - The interface moves to the youkyi identity 4: one action blue, Inter and IBM
@@ -529,7 +531,8 @@ leaves the browser.
   under 25 MB.
 - Vitest unit tests and a GitLab CI pipeline (lint, test, build, docker).
 
-[Unreleased]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.4.9...main
+[Unreleased]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.5.0...main
+[2.5.0]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.4.9...v2.5.0
 [2.4.9]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.4.8...v2.4.9
 [2.4.8]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.4.7...v2.4.8
 [2.4.7]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.4.6...v2.4.7
