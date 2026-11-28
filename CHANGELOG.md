@@ -10,6 +10,32 @@ dependency at its latest version.
 
 ## [Unreleased]
 
+## [2.4.9] - 2026-11-27
+
+### Fixed
+
+- [keep served files root-owned and stop pinning a stale release](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/1c06c067) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/420))
+- [send security headers on every response](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/c4b451d4) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/420))
+- [make the no-network proof panel claim only what it measures](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/c19543b9) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/420))
+- [tie the MAC verdict to password integrity and bound iteration counts](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/20d6d97b) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/420))
+- [flag a CRL as overdue as soon as nextUpdate has passed](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/003f0c0a) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/420))
+- [recompute RSA key size from the modulus, flag non-minimal encoding](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/d0a882d4) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/420))
+- [refuse a CRL whose revoked entries were silently dropped](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/89134128) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/420))
+- [recognise private keys by structure, not only by PEM label](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/f912621a) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/420))
+- [validate issued names, validity, CA path length and CSR keys](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/952fc153) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/420))
+- [never hand user text to the @peculiar/x509 constructors](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/76a88420) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/420))
+- [read one block per paste in every tool and report the blocks left unread](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/876ba778) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/420))
+- [require CA issuers, name chaining and validity for a complete chain](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/a4212724) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/420))
+- [report unusable certificate and CRL dates instead of failing open](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/7876843b) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/420))
+- [render repeated SAN/EKU chips and surface result render failures](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/546fe2d5) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/420))
+- [reconcile the audit fixes after merging](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/66e8691a) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/420))
+
+### Dependencies
+
+- [@sveltejs/vite-plugin-svelte to v7.3.2](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/8e820fdc) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/416))
+- [@types/node to v26.6.7](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/30f23372) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/419))
+- [typescript-eslint to v8.74.0](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/669b5d67) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/417))
+
 ## [2.4.8] - 2026-11-24
 
 ### Dependencies
@@ -488,7 +514,8 @@ leaves the browser.
   under 25 MB.
 - Vitest unit tests and a GitLab CI pipeline (lint, test, build, docker).
 
-[Unreleased]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.4.8...main
+[Unreleased]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.4.9...main
+[2.4.9]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.4.8...v2.4.9
 [2.4.8]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.4.7...v2.4.8
 [2.4.7]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.4.6...v2.4.7
 [2.4.6]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.4.5...v2.4.6
