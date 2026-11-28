@@ -121,7 +121,9 @@
 							<tbody>
 								{#each crl.entries.slice(0, MAX_ROWS) as entry, i (i)}
 									<tr>
-										<td class="yk-table__mono break-all tabular-nums">{entry.serialNumber}</td>
+										<td class="yk-table__mono break-all whitespace-normal tabular-nums">
+											{entry.serialNumber}
+										</td>
 										<td class="yk-table__mono tabular-nums">{formatDate(entry.revocationDate)}</td>
 										<td>{entry.reason}</td>
 									</tr>

@@ -40,14 +40,14 @@
 					size={16}
 					class="shrink-0 transition-transform {open ? '' : '-rotate-90'}"
 				/>
-				<span class="font-semibold {tagColor(node)}">{node.tag}</span>
+				<span class={tagColor(node)}>{node.tag}</span>
 				<span class="text-xs text-ink-3">
 					{node.children.length} element{node.children.length > 1 ? 's' : ''}
 				</span>
 			</button>
 		{:else}
 			<!-- 20px: the chevron (16) and its gap (4), so a leaf lines up with a branch. -->
-			<span class="pl-5 font-semibold {tagColor(node)}">{node.tag}</span>
+			<span class="pl-5 {tagColor(node)}">{node.tag}</span>
 			{#if node.value}
 				<span class="break-all text-ink">{node.value}</span>
 			{:else if node.tag !== 'NULL'}

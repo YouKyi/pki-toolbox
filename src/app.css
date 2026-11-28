@@ -189,6 +189,9 @@
 }
 @media (pointer: coarse) {
 	:root {
+		/* 16px au doigt : en dessous, iOS Safari zoome sur le champ touché, et la
+		   charte compte sur yk-text-body pour l'éviter. */
+		--yk-text-body: 16px;
 		--yk-size-control-md: 44px;
 		--yk-size-control-sm: 36px;
 		--yk-size-control-xs: 28px;
@@ -201,19 +204,66 @@
 	.yk-card {
 		padding: var(--yk-space-4) var(--yk-space-5);
 	}
-	.yk-meta__key,
-	.yk-meta__val {
-		padding-block: var(--yk-space-2);
+
+	/* Lignes clé/valeur : 8px au lieu de 12px. Sur deux colonnes, la clé, plus
+	   petite, descend d'une demi-différence d'interligne pour se centrer sur la
+	   première ligne de la valeur ; empilées sous 640px, la clé colle à sa
+	   valeur et l'écart va au filet suivant, comme dans la charte. */
+	@media (min-width: 640px) {
+		.yk-meta__key,
+		.yk-meta__val {
+			padding-block: var(--yk-space-2);
+		}
+		.yk-meta__key {
+			padding-top: calc(
+				var(--yk-space-2) +
+					(
+						var(--yk-text-ui) * var(--yk-leading-ui) - var(--yk-text-label) *
+							var(--yk-leading-label)
+					) /
+					2
+			);
+		}
 	}
+	@media (max-width: 639px) {
+		.yk-meta__key {
+			padding-top: var(--yk-space-2);
+			padding-bottom: var(--yk-space-1);
+		}
+		.yk-meta__val {
+			padding: 0 0 var(--yk-space-2);
+		}
+	}
+
 	/* Sans filet encre d'ouverture ni de fermeture : sous un titre de section
 	   et au bord d'une carte, il doublait le filet qui sépare déjà les
-	   sections. Seuls les filets fins entre les lignes restent. */
+	   sections. Seuls les filets fins entre les lignes restent. Même règle pour
+	   la table de rapport. */
 	.yk-meta {
 		border-bottom: 0;
 	}
+	.yk-meta > :nth-child(-n + 2) {
+		border-top: 0;
+	}
+	.yk-table thead th {
+		border-bottom-color: var(--yk-border);
+	}
+	.yk-table tbody tr:last-child > * {
+		border-bottom: 0;
+	}
+	/* Sous 640px, la charte fige la première colonne à gauche. Un numéro de
+	   série réel (16 à 20 octets, une soixantaine de caractères) y couvrait
+	   toute la largeur visible, et la date comme le motif restaient dessous à
+	   toute position du défilement. La colonne défile avec les autres. */
+	@media (max-width: 639px) {
+		.yk-table tr > :first-child {
+			position: static;
+		}
+	}
 
 	/* Variantes « avertissement », calquées sur les variantes « risque » du
-	   design system, pour le rôle orange défini plus haut. */
+	   design system, pour le rôle orange défini plus haut. Le focus garde la
+	   main, comme sur un champ en erreur. */
 	.yk-badge--warning {
 		border-color: var(--pkt-warning);
 		color: var(--pkt-warning);
@@ -224,29 +274,33 @@
 	.yk-marker--warning {
 		color: var(--pkt-warning);
 	}
-	.yk-field--warning .yk-field__box {
+	.yk-field--warning .yk-field__box:not(:focus-within) {
 		border-width: var(--yk-border-width-strong);
 		border-color: var(--pkt-warning);
 	}
-	.yk-meta > :nth-child(-n + 2) {
-		border-top: 0;
+
+	/* Le cadre du champ PEM porte aussi la bande de preuve et le voile de clé :
+	   seul le focus dans la zone de texte l'allume. Un focus sur « Verify » ou
+	   sur « Clear it » garde le cadre dans son état (neutre, erreur ou
+	   avertissement) et ne montre que le contour du bouton. */
+	.pkt-pem-box:focus-within:not(:has(.yk-field__input:focus)) {
+		border-width: var(--yk-border-width-hairline);
+		border-color: var(--yk-border-control);
+		outline: none;
 	}
-	/* La table de rapport suit la même règle : pas de filet encre sous l'en-tête
-	   ni sous la dernière ligne, seulement les filets fins entre les lignes. */
-	.yk-table thead th {
+	.yk-field--error .pkt-pem-box:focus-within:not(:has(.yk-field__input:focus)) {
+		border-width: var(--yk-border-width-strong);
+		border-color: var(--yk-risk);
+	}
+	.yk-field--warning .pkt-pem-box:focus-within:not(:has(.yk-field__input:focus)) {
+		border-width: var(--yk-border-width-strong);
+		border-color: var(--pkt-warning);
+	}
+
+	/* En sombre, le filet sous l'en-tête d'un bloc de code reprend le filet
+	   ordinaire : le texte atténué de la charte y devenait un trait clair. */
+	.dark .yk-codeblock__head {
 		border-bottom-color: var(--yk-border);
-	}
-	.yk-table tbody tr:last-child > * {
-		border-bottom: 0;
-	}
-	.yk-meta__key {
-		padding-top: calc(
-			var(--yk-space-2) +
-				(
-					var(--yk-text-ui) * var(--yk-leading-ui) - var(--yk-text-label) * var(--yk-leading-label)
-				) /
-				2
-		);
 	}
 }
 
@@ -265,7 +319,9 @@
 	--yk-border-strong: #f2f0ec;
 	--yk-action: #7f92ff;
 	--yk-action-hover: #a3b1ff;
-	--yk-action-tint: rgb(127 146 255 / 0.14);
+	/* 0.10 et non 0.14 : le texte bleu d'un badge d'information reste à 4,5:1
+	   sur le plan enfoncé du bandeau de verdict, pas seulement sur la surface. */
+	--yk-action-tint: rgb(127 146 255 / 0.1);
 	--yk-on-action: #131211;
 	--yk-focus: #7f92ff;
 	--yk-focus-field: rgb(127 146 255 / 0.3);
@@ -284,42 +340,43 @@
 	--yk-scrim: rgb(0 0 0 / 0.6);
 }
 
-html {
-	color-scheme: light;
-	/* La barre de navigation est collante et haute de 56px : tout ce qui défile
-	   jusqu'à la vue (une ancre, la zone de résultat qui prend le focus après un
-	   décodage) passerait dessous. On réserve la barre plus une respiration. */
-	scroll-padding-top: 4.5rem;
-}
-html.dark {
-	color-scheme: dark;
-}
-
-body {
-	background: var(--yk-bg);
-	color: var(--yk-text);
-	font-family: var(--yk-font-text);
-	-webkit-font-smoothing: antialiased;
-	-moz-osx-font-smoothing: grayscale;
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-	font-family: var(--yk-font-text);
-	font-weight: var(--yk-weight-semibold);
-	letter-spacing: -0.01em;
-	text-wrap: pretty;
-}
-
-/* Règles globales dans la couche `base` : un composant du design system
-   (`.yk-field__input:focus`, `.yk-menu__item:focus-visible`) les remplace
-   sans conflit de spécificité, au lieu d'hériter d'un second contour. */
+/* Règles globales, toutes dans la couche `base` : un composant du design
+   system (`.yk-field__input:focus`, `.yk-menu__item:focus-visible`) ou un
+   utilitaire Tailwind (`tracking-tight` sur un titre) les remplace sans
+   conflit de spécificité. Une règle hors couche l'emporterait sur les deux. */
 @layer base {
-	/* ---- arrondis par défaut des contrôles natifs ---- */
+	html {
+		color-scheme: light;
+		/* La barre de navigation est collante et haute de 56px : tout ce qui défile
+		   jusqu'à la vue (une ancre, la zone de résultat qui prend le focus après
+		   un décodage) passerait dessous. On réserve la barre plus une respiration. */
+		scroll-padding-top: 4.5rem;
+	}
+	html.dark {
+		color-scheme: dark;
+	}
+
+	body {
+		background: var(--yk-bg);
+		color: var(--yk-text);
+		font-family: var(--yk-font-text);
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+	}
+
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		font-family: var(--yk-font-text);
+		font-weight: var(--yk-weight-semibold);
+		letter-spacing: -0.01em;
+		text-wrap: pretty;
+	}
+
+	/* Arrondis par défaut des contrôles natifs. */
 	input:not([type='checkbox']):not([type='radio']):not([type='range']),
 	textarea,
 	select {
@@ -347,52 +404,55 @@ h6 {
 		outline: 2px solid var(--yk-focus);
 		outline-offset: 2px;
 	}
-}
 
-/* Pastille d'icône. */
-.yk-chip {
-	border-radius: var(--yk-radius-md);
-}
+	/* Lien de texte : encre, souligné dans la couleur d'action. Un lien de
+	   composant porte une classe et gère son propre état. */
+	a:not([class]) {
+		color: var(--yk-text);
+		text-decoration: underline;
+		text-decoration-color: var(--yk-action);
+		text-decoration-thickness: var(--yk-border-width-underline);
+		text-underline-offset: 0.22em;
+		transition: color var(--yk-duration-hover) var(--yk-ease-out);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		a:not([class]):hover {
+			color: var(--yk-action);
+		}
+	}
 
-::selection {
-	background: var(--yk-text);
-	color: var(--yk-bg);
-}
+	::selection {
+		background: var(--yk-text);
+		color: var(--yk-bg);
+	}
 
-/* Lien de texte : encre, souligné dans la couleur d'action. Un lien de
-   composant porte une classe et gère son propre état. */
-a:not([class]) {
-	color: var(--yk-text);
-	text-decoration: underline;
-	text-decoration-color: var(--yk-action);
-	text-decoration-thickness: var(--yk-border-width-underline);
-	text-underline-offset: 0.22em;
-	transition: color var(--yk-duration-hover) var(--yk-ease-out);
-}
-@media (hover: hover) and (pointer: fine) {
-	a:not([class]):hover {
-		color: var(--yk-action);
+	* {
+		scrollbar-width: thin;
+	}
+
+	/* Tailwind v4 a retiré le curseur main des boutons : on le rend. Un
+	   composant qui pose son propre curseur (désactivé, occupé) garde la main. */
+	button:not(:disabled),
+	[role='button']:not([aria-disabled='true']),
+	label[for],
+	summary {
+		cursor: pointer;
+	}
+
+	/* Les contrôles natifs prennent le bleu d'action. */
+	input[type='checkbox'],
+	input[type='radio'],
+	input[type='range'],
+	progress {
+		accent-color: var(--yk-action);
 	}
 }
 
-* {
-	scrollbar-width: thin;
-}
-
-/* Tailwind v4 a retiré le curseur main des boutons : on le rend. */
-button:not(:disabled),
-[role='button']:not([aria-disabled='true']),
-label[for],
-summary {
-	cursor: pointer;
-}
-
-/* Les contrôles natifs prennent le bleu d'action. */
-input[type='checkbox'],
-input[type='radio'],
-input[type='range'],
-progress {
-	accent-color: var(--yk-action);
+/* Pastille d'icône : la charte n'a pas d'équivalent. */
+@layer components {
+	.yk-chip {
+		border-radius: var(--yk-radius-md);
+	}
 }
 
 /* Mouvement réduit : des fondus seulement (WCAG 2.3.3). */

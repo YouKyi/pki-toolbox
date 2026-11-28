@@ -114,7 +114,15 @@
 				href="/"
 				class="yk-nav__brand shrink-0 gap-2 text-[length:var(--yk-text-lead)] font-semibold tracking-[-0.01em]"
 			>
-				<img src="/favicon.svg" alt="" width="28" height="28" class="shrink-0" />
+				<!-- In dark, the mark's ink plate is the bar's own ground: a hairline
+				     keeps its edge, as the charter lets a floating element stand off. -->
+				<img
+					src="/favicon.svg"
+					alt=""
+					width="28"
+					height="28"
+					class="shrink-0 rounded-xs dark:outline dark:outline-line"
+				/>
 				<span>pki-toolbox</span>
 			</a>
 

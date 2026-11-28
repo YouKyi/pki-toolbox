@@ -56,7 +56,9 @@
 		{#if directive}
 			<p class="text-sm text-ink-2">This page's meta policy, read here from its own markup:</p>
 			<!-- Du code : composant CodeBlock de la charte, fond encre dans les deux thèmes. -->
-			<pre class="yk-codeblock yk-codeblock__body"><code class="px-4">{directive}</code></pre>
+			<div class="yk-codeblock">
+				<pre class="yk-codeblock__body"><code class="px-4">{directive}</code></pre>
+			</div>
 			<p class="text-sm text-ink-2">
 				<code class="yk-code">connect-src</code> governs the requests a script opens itself: fetch,
 				XHR, WebSocket, EventSource and beacon. At

@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { input, open, region } from './live';
+import { LONG_SERIAL_CRL } from './long-serial-crl';
 
 /**
  * Responsive guard: at a phone width, no rendered content may be clipped.
@@ -78,3 +80,25 @@ for (const [path, action] of PAGES) {
 		expect(report.horizontalPageScroll, `page scrolls horizontally on ${path}`).toBe(false);
 	});
 }
+
+test(`a long CRL serial hides no column at ${PHONE.width}px`, async ({ page }) => {
+	await page.setViewportSize(PHONE);
+	await open(page, '/decode-crl');
+	await input(page).fill(LONG_SERIAL_CRL);
+	await page.getByRole('button', { name: 'Decode the CRL' }).click();
+
+	// Each cell of the revoked entry, scrolled into view, must be the element
+	// actually painted at its centre: a column pinned over it would answer
+	// instead. The table scrolls in its card, so the guard above skips it.
+	const result = region(page);
+	for (const name of [/^2026-05-19 08:05:04 UTC$/, 'Key compromise']) {
+		const cell = result.getByRole('cell', { name });
+		await cell.scrollIntoViewIfNeeded();
+		const onTop = await cell.evaluate((el) => {
+			const box = el.getBoundingClientRect();
+			const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+			return hit !== null && el.contains(hit);
+		});
+		expect(onTop, `the ${String(name)} cell is covered`).toBe(true);
+	}
+});

@@ -287,7 +287,7 @@
 			<div
 				role="group"
 				aria-label="PEM input area"
-				class="yk-field__box yk-textarea flex-col gap-0 p-0"
+				class="yk-field__box yk-textarea pkt-pem-box flex-col gap-0 p-0"
 				ondragover={(e) => {
 					e.preventDefault();
 					dragOver = true;
