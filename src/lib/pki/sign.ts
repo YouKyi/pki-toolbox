@@ -27,6 +27,8 @@ import {
 	randomSerial,
 	buildName,
 	webCrypto,
+	assertValidityDays,
+	normalizeDnsSans,
 	type KeyAlgorithmChoice
 } from './generate';
 
@@ -83,7 +85,8 @@ function caAlgorithm(cert: X509Certificate): CaAlgo {
  * that both belong together (sign/verify probe). Throws on any hard failure,
  * including a certificate that is not allowed to sign certificates
  * (RFC 5280 4.2.1.9 and 4.2.1.3: cA must be set, and keyCertSign when Key
- * Usage is present). `warnings` is kept for future soft issues.
+ * Usage is present). `warnings` reports a CA outside its validity period:
+ * it can still sign, but nothing it issues will verify.
  */
 export async function importCa(certPem: string, keyPem: string): Promise<CaContext> {
 	const crypto = webCrypto();
@@ -156,6 +159,17 @@ export async function importCa(certPem: string, keyPem: string): Promise<CaConte
 		);
 	}
 	const warnings: string[] = [];
+	const now = new Date();
+	if (cert.notAfter < now) {
+		warnings.push(
+			`This CA certificate expired on ${cert.notAfter.toISOString().slice(0, 10)}: certificates it issues will not verify.`
+		);
+	}
+	if (cert.notBefore > now) {
+		warnings.push(
+			`This CA certificate is not valid before ${cert.notBefore.toISOString().slice(0, 10)}: certificates it issues will not verify until then.`
+		);
+	}
 
 	return { cert, key, signingAlgorithm: algo.sign, warnings };
 }
@@ -193,6 +207,26 @@ export async function issueCertificate(
 	opts: IssueOptions
 ): Promise<IssuedCertificate> {
 	if (!opts.commonName.trim()) throw new Error('The Common Name (CN) is required.');
+	assertValidityDays(opts.validityDays);
+	const subject = buildName(opts);
+	const sans = normalizeDnsSans(opts.sans);
+
+	// RFC 5280 4.2.1.9: pathLenConstraint 0 forbids any CA below this one, and
+	// n > 0 allows n more levels, so the sub-CA carries n - 1. Without a
+	// constraint on the issuer, none is added.
+	let pathLength: number | undefined;
+	if (opts.isCa) {
+		const bc = extensionByOid<BasicConstraintsExtension>(
+			certificateExtensions(ca.cert),
+			'2.5.29.19'
+		);
+		if (bc?.pathLength === 0) {
+			throw new Error(
+				'This CA has a path length constraint of 0: it may only issue end-entity certificates, not an intermediate CA.'
+			);
+		}
+		if (bc?.pathLength !== undefined) pathLength = bc.pathLength - 1;
+	}
 
 	const crypto = webCrypto();
 	cryptoProvider.set(crypto);
@@ -236,7 +270,7 @@ export async function issueCertificate(
 		: KeyUsageFlags.digitalSignature | KeyUsageFlags.keyEncipherment;
 
 	const extensions: Extension[] = [
-		new BasicConstraintsExtension(opts.isCa, undefined, true),
+		new BasicConstraintsExtension(opts.isCa, pathLength, true),
 		new KeyUsagesExtension(keyUsage, true),
 		await SubjectKeyIdentifierExtension.create(publicKey, false, crypto),
 		await AuthorityKeyIdentifierExtension.create(ca.cert.publicKey, false, crypto)
@@ -247,7 +281,6 @@ export async function issueCertificate(
 			new ExtendedKeyUsageExtension(['1.3.6.1.5.5.7.3.1', '1.3.6.1.5.5.7.3.2'], false)
 		);
 	}
-	const sans = opts.sans.map((v) => v.trim()).filter(Boolean);
 	if (sans.length) {
 		extensions.push(
 			new SubjectAlternativeNameExtension(sans.map((value) => ({ type: 'dns' as const, value })))
@@ -256,7 +289,7 @@ export async function issueCertificate(
 
 	const cert = await X509CertificateGenerator.create({
 		serialNumber: randomSerial(crypto),
-		subject: buildName(opts),
+		subject,
 		issuer: ca.cert.subjectName,
 		notBefore,
 		notAfter,
@@ -296,5 +329,13 @@ async function csrPublicKey(csrPem: string, crypto: Crypto): Promise<PublicKeyTy
 		valid = false;
 	}
 	if (!valid) throw new Error('The CSR signature is invalid; refusing to certify its key.');
+	// Key policy: the bit length is the one weak parameter WebCrypto reads
+	// reliably here (a curve it does not know already fails the verify above).
+	const alg = csr.publicKey.algorithm as { modulusLength?: number };
+	if (alg.modulusLength !== undefined && alg.modulusLength < 2048) {
+		throw new Error(
+			`The CSR carries a ${alg.modulusLength}-bit RSA key; refusing to certify RSA keys under 2048 bits.`
+		);
+	}
 	return csr.publicKey;
 }

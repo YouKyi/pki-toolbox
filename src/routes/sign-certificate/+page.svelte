@@ -5,14 +5,16 @@
 	import { importCa, issueCertificate, type CaContext } from '#lib/pki/sign.js';
 	import {
 		generateSelfSigned,
+		assertNoControlChars,
 		KEY_ALGORITHM_LABELS,
 		type KeyAlgorithmChoice
 	} from '#lib/pki/generate.js';
-	import { decodeCsr } from '#lib/pki/parse.js';
+	import { decodeCsr, decodeCertificate, type DecodedCertificate } from '#lib/pki/parse.js';
 	import type { IssuedCertificate } from '#lib/pki/sign.js';
 	import ToolHeader from '#lib/components/ToolHeader.svelte';
 	import PemInput from '#lib/components/PemInput.svelte';
 	import PemOutput from '#lib/components/PemOutput.svelte';
+	import CertCard from '#lib/components/CertCard.svelte';
 	import Alert from '#lib/components/Alert.svelte';
 	import StatusLine from '#lib/components/StatusLine.svelte';
 	import Icon from '#lib/components/Icon.svelte';
@@ -104,15 +106,22 @@
 		csrError = '';
 		try {
 			const csr = await decodeCsr(csrPem);
-			csrFolded = true;
 			const part = (key: string) => csr.subjectParts.find((p) => p.key === key)?.value ?? '';
+			const dnsNames = csr.subjectAltNames
+				.filter((s) => s.type.toLowerCase().includes('dns'))
+				.map((s) => s.value);
+			// A single-line input cannot display a line feed, yet the state behind
+			// it keeps one: refuse such a CSR rather than pre-fill a name the
+			// operator cannot see.
+			assertNoControlChars('CSR Common Name (CN)', part('CN'));
+			assertNoControlChars('CSR Organization (O)', part('O'));
+			assertNoControlChars('CSR Country (C)', part('C'));
+			for (const name of dnsNames) assertNoControlChars('CSR DNS Subject Alternative Name', name);
+			csrFolded = true;
 			commonName = part('CN');
 			organization = part('O');
 			country = part('C');
-			sansText = csr.subjectAltNames
-				.filter((s) => s.type.toLowerCase().includes('dns'))
-				.map((s) => s.value)
-				.join(', ');
+			sansText = dnsNames.join(', ');
 			csrName = commonName;
 		} catch (e) {
 			csrError = e instanceof Error ? e.message : String(e);
@@ -121,7 +130,8 @@
 	}
 
 	// --- Result ---
-	let result = $state<IssuedCertificate | null>(null);
+	/** The issued certificate, decoded so its names can be checked against the form. */
+	let result = $state<(IssuedCertificate & { cert: DecodedCertificate }) | null>(null);
 	let signError = $state('');
 	let signing = $state(false);
 	let resultRegion: HTMLDivElement | undefined = $state();
@@ -152,15 +162,17 @@
 		signError = '';
 		result = null;
 		try {
-			result = await issueCertificate(ca, {
+			const issued = await issueCertificate(ca, {
 				commonName,
 				organization,
 				country,
 				validityDays,
-				sans: sansText.split(/[\n,]+/),
+				// A single-line field: commas are the only separator it can show.
+				sans: sansText.split(','),
 				isCa,
 				subject: mode === 'csr' ? { kind: 'csr', csrPem } : { kind: 'generate', keyAlgorithm }
 			});
+			result = { ...issued, cert: await decodeCertificate(issued.certificatePem) };
 			await tick();
 			revealResult(resultRegion);
 		} catch (e) {
@@ -370,6 +382,10 @@
 		{#each result.warnings as warning (warning)}
 			<Alert variant="warn" title="Warning">{warning}</Alert>
 		{/each}
+
+		<!-- What was actually signed, read back from the certificate: the subject
+		     and SANs to compare with the form above. -->
+		<CertCard cert={result.cert} />
 
 		<PemOutput title="Certificate (PEM)" value={result.certificatePem} filename="certificate.crt" />
 
