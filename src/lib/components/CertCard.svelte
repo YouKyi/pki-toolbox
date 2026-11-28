@@ -132,7 +132,9 @@
 
 {#snippet chips(items: string[], tone: BadgeTone)}
 	<div class="flex flex-wrap gap-1.5">
-		{#each items as item (item)}
+		<!-- Keyed by position: a real certificate may repeat a SAN or an EKU, and a
+		     duplicate key aborts the render of the whole card. -->
+		{#each items as item, i (i)}
 			<Badge {tone}>{item}</Badge>
 		{/each}
 	</div>

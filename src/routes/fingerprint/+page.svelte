@@ -11,6 +11,7 @@
 	import CarryTo from '#lib/components/CarryTo.svelte';
 	import FirstOfMany from '#lib/components/FirstOfMany.svelte';
 	import StatusLine from '#lib/components/StatusLine.svelte';
+	import ResultBoundary from '#lib/components/ResultBoundary.svelte';
 	import RowList from '#lib/components/RowList.svelte';
 	import VerdictBand from '#lib/components/VerdictBand.svelte';
 
@@ -50,44 +51,46 @@
 
 <div bind:this={flow.region} id="result" tabindex="-1" class="mt-6 space-y-4 outline-none">
 	<StatusLine message={flow.status} />
-	{#if flow.error}
-		<DecodeError
-			id={flow.errorId}
-			title={flow.failureLabel}
-			message={flow.error}
-			input={flow.input}
-			current={tool.slug}
-		/>
-	{/if}
-
-	{#if flow.result}
-		<FirstOfMany input={flow.input} reading="These are the first one's fingerprints." />
-		{@const cert = flow.result}
-		<article
-			class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
-		>
-			<!-- The digests themselves are the answer, and they are one row below;
-			     the band names what was hashed and over how much. -->
-			<VerdictBand
-				icon="fingerprint"
-				title={cn(cert)}
-				lead="Computed over"
-				value={`${cert.der.length} bytes`}
-				note="the certificate's complete DER"
-				meta={cert.subject}
+	<ResultBoundary {flow}>
+		{#if flow.error}
+			<DecodeError
+				id={flow.errorId}
+				title={flow.failureLabel}
+				message={flow.error}
+				input={flow.input}
+				current={tool.slug}
 			/>
-			<div class="px-5 py-4">
-				<RowList rows={fingerprintRows(cert)} />
-			</div>
-		</article>
-		<Alert variant="info">
-			Fingerprints are digests of the certificate's complete DER, the same value shown by a browser
-			or by <code class="font-mono text-xs">openssl x509 -fingerprint</code>.
-		</Alert>
-	{/if}
+		{/if}
 
-	<!-- The answer first, then what else can be asked of the same artefact. -->
-	{#if flow.result}
-		<CarryTo artefact={flow.input} current={tool.slug} />
-	{/if}
+		{#if flow.result}
+			<FirstOfMany input={flow.input} reading="These are the first one's fingerprints." />
+			{@const cert = flow.result}
+			<article
+				class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+			>
+				<!-- The digests themselves are the answer, and they are one row below;
+				     the band names what was hashed and over how much. -->
+				<VerdictBand
+					icon="fingerprint"
+					title={cn(cert)}
+					lead="Computed over"
+					value={`${cert.der.length} bytes`}
+					note="the certificate's complete DER"
+					meta={cert.subject}
+				/>
+				<div class="px-5 py-4">
+					<RowList rows={fingerprintRows(cert)} />
+				</div>
+			</article>
+			<Alert variant="info">
+				Fingerprints are digests of the certificate's complete DER, the same value shown by a
+				browser or by <code class="font-mono text-xs">openssl x509 -fingerprint</code>.
+			</Alert>
+		{/if}
+
+		<!-- The answer first, then what else can be asked of the same artefact. -->
+		{#if flow.result}
+			<CarryTo artefact={flow.input} current={tool.slug} />
+		{/if}
+	</ResultBoundary>
 </div>

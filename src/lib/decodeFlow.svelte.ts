@@ -40,6 +40,12 @@ export class DecodeFlow<T> {
 	loading = $state(false);
 	/** Folded once decoded, so the answer takes back the viewport. */
 	collapsed = $state(false);
+	/**
+	 * Set by the result boundary when a decoded artefact could not be rendered.
+	 * Decoding and rendering fail apart: the parser can accept what a component
+	 * then throws on, and without this the page announced success above a blank.
+	 */
+	renderError = $state('');
 	/** The result region, focused after a successful decode. */
 	region = $state<HTMLElement | undefined>();
 
@@ -57,12 +63,15 @@ export class DecodeFlow<T> {
 	}
 
 	get summary(): string {
-		return this.result && this.#options.summary ? this.#options.summary(this.result) : '';
+		return this.result && this.#options.summary && !this.renderError
+			? this.#options.summary(this.result)
+			: '';
 	}
 
 	get status(): string {
 		const label = this.#options.failureLabel ?? 'Decoding failed';
 		if (this.error) return `${label}: ${this.error}`;
+		if (this.renderError) return `The result could not be displayed: ${this.renderError}`;
 		if (this.result && this.#options.announce) return this.#options.announce(this.result);
 		return '';
 	}
@@ -74,6 +83,7 @@ export class DecodeFlow<T> {
 	async decode(): Promise<void> {
 		this.loading = true;
 		this.error = '';
+		this.renderError = '';
 		this.result = null;
 		try {
 			this.result = await this.#options.run(this.input.trim());
@@ -88,6 +98,18 @@ export class DecodeFlow<T> {
 		} finally {
 			this.loading = false;
 		}
+	}
+
+	/**
+	 * Called by the result boundary. The boundary reports in a later microtask,
+	 * possibly after `decode()` has folded the editor, so this unfolds it again:
+	 * the recap must not stand in for an answer that is not on screen.
+	 */
+	renderFailed(error: unknown): void {
+		// SvelteKit hands a boundary its `App.Error` object, not the thrown Error.
+		const message = (error as { message?: unknown } | null)?.message;
+		this.renderError = typeof message === 'string' ? message : String(error);
+		this.collapsed = false;
 	}
 }
 
