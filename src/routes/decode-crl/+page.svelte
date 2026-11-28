@@ -72,9 +72,7 @@
 		{#if flow.result}
 			{@const crl = flow.result}
 			{@const fresh = freshness(crl)}
-			<article
-				class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
-			>
+			<article class="yk-card block overflow-hidden p-0">
 				{#snippet crlBadges()}
 					{#if crl.unusableDates.length}<Badge tone="expired">Invalid dates</Badge>
 					{:else if fresh.overdue}<Badge tone="expired">Overdue</Badge>
@@ -107,35 +105,32 @@
 			</article>
 
 			{#if crl.entries.length}
-				<div
-					class="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
-				>
-					<table class="w-full text-left text-sm">
-						<thead
-							class="border-b border-slate-200 text-xs tracking-wide text-ink-3 uppercase dark:border-slate-800"
-						>
-							<tr>
-								<th class="px-5 py-2.5 font-semibold">Serial number</th>
-								<th class="px-5 py-2.5 font-semibold">Revocation date</th>
-								<th class="px-5 py-2.5 font-semibold">Reason</th>
-							</tr>
-						</thead>
-						<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-							{#each crl.entries.slice(0, MAX_ROWS) as entry, i (i)}
+				<!-- The charter's report table (`Table`), on a card, scrolling in its
+				     card below 640px: mono label headers, light hairlines between rows,
+				     serials and dates in mono. -->
+				<div class="yk-card block">
+					<div class="yk-table-scroll">
+						<table class="yk-table">
+							<thead>
 								<tr>
-									<td class="px-5 py-2 font-mono text-[13px] break-all">{entry.serialNumber}</td>
-									<td class="px-5 py-2 font-mono text-[13px]">
-										{formatDate(entry.revocationDate)}
-									</td>
-									<td class="px-5 py-2">{entry.reason}</td>
+									<th class="whitespace-nowrap">Serial number</th>
+									<th class="whitespace-nowrap">Revocation date</th>
+									<th class="whitespace-nowrap">Reason</th>
 								</tr>
-							{/each}
-						</tbody>
-					</table>
+							</thead>
+							<tbody>
+								{#each crl.entries.slice(0, MAX_ROWS) as entry, i (i)}
+									<tr>
+										<td class="yk-table__mono break-all tabular-nums">{entry.serialNumber}</td>
+										<td class="yk-table__mono tabular-nums">{formatDate(entry.revocationDate)}</td>
+										<td>{entry.reason}</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
 					{#if crl.entries.length > MAX_ROWS}
-						<p
-							class="border-t border-slate-200 px-5 py-2 text-xs text-slate-500 dark:border-slate-800"
-						>
+						<p class="mt-3 text-xs text-ink-3">
 							{crl.entries.length - MAX_ROWS} additional entr{crl.entries.length - MAX_ROWS > 1
 								? 'ies'
 								: 'y'} not shown.

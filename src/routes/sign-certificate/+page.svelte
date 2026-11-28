@@ -23,8 +23,6 @@
 	const tool = requireTool('sign-certificate');
 
 	const algorithms = Object.entries(KEY_ALGORITHM_LABELS) as [KeyAlgorithmChoice, string][];
-	const inputClass =
-		'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:ring-2 focus:ring-teal-500/40 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100';
 
 	// --- CA material ---
 	let caCertPem = $state('');
@@ -188,16 +186,12 @@
 
 <ToolHeader {tool} />
 
-<!-- Block 1: CA material -->
-<section
-	class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
->
-	<h2 class="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
-		1. Certificate authority
-	</h2>
-	<div class="grid gap-4 lg:grid-cols-2">
+<!-- Block 1: CA material. Each step is a self-contained card, titled like one. -->
+<section class="yk-card block">
+	<h2 class="yk-card__title mb-4">1. Certificate authority</h2>
+	<div class="grid gap-5 lg:grid-cols-2">
 		<div>
-			<p class="mb-2 text-sm font-medium text-slate-600 dark:text-slate-300">CA certificate</p>
+			<p class="yk-field__label">CA certificate</p>
 			<PemInput
 				bind:value={caCertPem}
 				bind:collapsed={caFolded}
@@ -207,9 +201,7 @@
 			/>
 		</div>
 		<div>
-			<p class="mb-2 text-sm font-medium text-slate-600 dark:text-slate-300">
-				CA private key (unencrypted PKCS#8)
-			</p>
+			<p class="yk-field__label">CA private key (unencrypted PKCS#8)</p>
 			<!-- The recap names the field and nothing else. A private key is the one
 			     artefact whose content must never be read back to the screen, so the
 			     summary is a constant; the size shown beside it comes from the input
@@ -225,14 +217,16 @@
 		</div>
 	</div>
 
-	<div class="mt-4 flex flex-wrap items-center gap-2">
+	<!-- Both secondary: the one primary button of this screen is the signature,
+	     at the end of step 2. -->
+	<div class="mt-5 flex flex-wrap items-center gap-2">
 		<button
 			type="button"
 			onclick={loadCa}
 			disabled={caLoading || !caCertPem.trim() || !caKeyPem.trim()}
-			class="yk-pressable inline-flex items-center gap-2 rounded-lg bg-teal-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50 max-sm:min-h-11 dark:bg-teal-400 dark:text-[color:var(--yk-on-accent)] dark:hover:bg-teal-300"
+			class="yk-btn"
 		>
-			<Icon name={caLoading ? 'clock' : 'shield'} size={16} />
+			<span class="yk-btn__icon"><Icon name={caLoading ? 'clock' : 'shield'} size={16} /></span>
 			{caLoading ? 'Loading…' : 'Load the CA'}
 		</button>
 
@@ -242,9 +236,9 @@
 			type="button"
 			onclick={generateTestCa}
 			disabled={generatingCa || caLoading}
-			class="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-500 transition hover:text-teal-700 disabled:cursor-not-allowed disabled:opacity-50 max-sm:min-h-11 dark:text-slate-400 dark:hover:text-teal-400"
+			class="yk-btn"
 		>
-			<Icon name={generatingCa ? 'clock' : 'stamp'} size={16} />
+			<span class="yk-btn__icon"><Icon name={generatingCa ? 'clock' : 'stamp'} size={16} /></span>
 			{generatingCa ? 'Generating…' : 'Generate a test CA'}
 		</button>
 	</div>
@@ -270,34 +264,30 @@
 </section>
 
 <!-- Block 2: subject -->
-<section
-	class="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
->
-	<h2 class="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-200">2. Subject</h2>
+<section class="yk-card mt-6 block">
+	<h2 class="yk-card__title mb-4">2. Subject</h2>
 
-	<div
-		class="mb-4 inline-flex rounded-lg border border-slate-300 p-0.5 text-sm dark:border-slate-700"
-		role="tablist"
-		aria-label="Subject key source"
-	>
+	<!-- The charter's tabs: the open one in 600 over a 2px blue line, the ghost
+	     reserving its bold width so nothing shifts. They keep the tablist roles
+	     this switch has always announced. -->
+	<div class="yk-tabs__list mb-5" role="tablist" aria-label="Subject key source">
 		{#each [{ id: 'generate', label: 'New key pair' }, { id: 'csr', label: 'Sign a CSR' }] as m (m.id)}
 			<button
 				type="button"
 				role="tab"
 				aria-selected={mode === m.id}
 				onclick={() => (mode = m.id as typeof mode)}
-				class="rounded-md px-3 py-1.5 font-medium transition {mode === m.id
-					? 'bg-teal-700 text-white dark:bg-teal-400 dark:text-[color:var(--yk-on-accent)]'
-					: 'text-slate-600 hover:bg-surface-2 dark:text-slate-300'}"
+				class="yk-tabs__tab"
 			>
-				{m.label}
+				<span>{m.label}</span>
+				<span class="yk-tabs__ghost" aria-hidden="true">{m.label}</span>
 			</button>
 		{/each}
 	</div>
 
 	{#if mode === 'csr'}
-		<div class="mb-4">
-			<p class="mb-2 text-sm font-medium text-slate-600 dark:text-slate-300">
+		<div class="mb-5">
+			<p class="yk-field__label">
 				PKCS#10 request: its subject and DNS SANs pre-fill the form below; the form wins.
 			</p>
 			<PemInput
@@ -307,6 +297,7 @@
 				derLabel="CERTIFICATE REQUEST"
 				accept=".pem,.csr,.req,.der"
 				decodeLabel="Read the CSR"
+				secondaryDecode
 				ondecode={readCsr}
 			/>
 			{#if csrError}
@@ -315,59 +306,96 @@
 		</div>
 	{/if}
 
-	<div class="grid gap-4 sm:grid-cols-2">
-		<label class="flex flex-col gap-1 text-sm">
-			<span class="font-medium text-slate-600 dark:text-slate-300">Common Name (CN) *</span>
-			<input bind:value={commonName} required aria-required="true" class={inputClass} />
+	<div class="grid gap-5 sm:grid-cols-2">
+		<label class="yk-field">
+			<span class="yk-field__label">Common Name (CN) *</span>
+			<span class="yk-field__box">
+				<input bind:value={commonName} required aria-required="true" class="yk-field__input" />
+			</span>
 		</label>
-		<label class="flex flex-col gap-1 text-sm">
-			<span class="font-medium text-slate-600 dark:text-slate-300">Organization (O)</span>
-			<input bind:value={organization} class={inputClass} placeholder="(optional)" />
+		<label class="yk-field">
+			<span class="yk-field__label">Organization (O)</span>
+			<span class="yk-field__box">
+				<input bind:value={organization} class="yk-field__input" placeholder="(optional)" />
+			</span>
 		</label>
-		<label class="flex flex-col gap-1 text-sm">
-			<span class="font-medium text-slate-600 dark:text-slate-300">Country (C)</span>
-			<input bind:value={country} class={inputClass} placeholder="FR" maxlength="2" />
+		<label class="yk-field">
+			<span class="yk-field__label">Country (C)</span>
+			<span class="yk-field__box">
+				<input bind:value={country} class="yk-field__input" placeholder="FR" maxlength="2" />
+			</span>
 		</label>
 		{#if mode === 'generate'}
-			<label class="flex flex-col gap-1 text-sm">
-				<span class="font-medium text-slate-600 dark:text-slate-300">Key algorithm</span>
-				<select bind:value={keyAlgorithm} class={inputClass}>
-					{#each algorithms as [value, label] (value)}
-						<option {value}>{label}</option>
-					{/each}
-				</select>
+			<label class="yk-field">
+				<span class="yk-field__label">Key algorithm</span>
+				<span class="yk-field__box yk-select">
+					<select bind:value={keyAlgorithm} class="yk-field__input yk-select__control">
+						{#each algorithms as [value, label] (value)}
+							<option {value}>{label}</option>
+						{/each}
+					</select>
+					<svg
+						class="yk-select__chevron"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+						focusable="false"
+					>
+						<path d="m6 9 6 6 6-6" />
+					</svg>
+				</span>
 			</label>
 		{/if}
-		<label class="flex flex-col gap-1 text-sm">
-			<span class="font-medium text-slate-600 dark:text-slate-300">Validity (days)</span>
-			<input type="number" bind:value={validityDays} min="1" max="7300" class={inputClass} />
-		</label>
-		<label class="flex flex-col gap-1 text-sm">
-			<span class="font-medium text-slate-600 dark:text-slate-300">
-				Subject Alternative Names (DNS)
+		<label class="yk-field">
+			<span class="yk-field__label">Validity (days)</span>
+			<span class="yk-field__box">
+				<input type="number" bind:value={validityDays} min="1" max="7300" class="yk-field__input" />
 			</span>
-			<input bind:value={sansText} class={inputClass} placeholder="service.internal" />
+		</label>
+		<label class="yk-field">
+			<span class="yk-field__label">Subject Alternative Names (DNS)</span>
+			<span class="yk-field__box">
+				<input bind:value={sansText} class="yk-field__input" placeholder="service.internal" />
+			</span>
 		</label>
 	</div>
 
-	<label class="mt-4 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-		<input
-			type="checkbox"
-			bind:checked={isCa}
-			class="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500/40 dark:border-slate-600"
-		/>
-		Intermediate CA, Basic Constraints cA = true
-	</label>
+	<div class="mt-5">
+		<label class="yk-check">
+			<input type="checkbox" bind:checked={isCa} class="yk-check__input" />
+			<span class="yk-check__box" aria-hidden="true">
+				<svg
+					class="yk-check__mark"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="3"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					focusable="false"
+				>
+					<path class="yk-check__tick" d="m5 12 5 5 9-10" />
+				</svg>
+			</span>
+			<span>Intermediate CA, Basic Constraints cA = true</span>
+		</label>
+	</div>
 
-	<button
-		type="button"
-		onclick={sign}
-		disabled={signing || !ca || !commonName.trim() || (mode === 'csr' && !csrPem.trim())}
-		class="yk-pressable mt-5 inline-flex items-center gap-2 rounded-lg bg-teal-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-teal-400 dark:text-[color:var(--yk-on-accent)] dark:hover:bg-teal-300"
-	>
-		<Icon name={signing ? 'clock' : 'stamp'} size={16} />
-		{signing ? 'Signing…' : 'Sign the certificate'}
-	</button>
+	<div class="mt-6">
+		<button
+			type="button"
+			onclick={sign}
+			disabled={signing || !ca || !commonName.trim() || (mode === 'csr' && !csrPem.trim())}
+			class="yk-btn yk-btn--primary"
+		>
+			<span class="yk-btn__icon"><Icon name={signing ? 'clock' : 'stamp'} size={16} /></span>
+			{signing ? 'Signing…' : 'Sign the certificate'}
+		</button>
+	</div>
 	{#if !ca}
 		<p class="mt-2 text-xs text-ink-3">Load the CA first (step 1).</p>
 	{/if}

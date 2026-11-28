@@ -69,9 +69,7 @@
 
 		{#if flow.result}
 			{@const csr = flow.result}
-			<article
-				class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
-			>
+			<article class="yk-card block overflow-hidden p-0">
 				{#snippet csrBadges()}
 					<Badge tone="neutral">CSR</Badge>
 				{/snippet}
@@ -88,14 +86,12 @@
 				/>
 
 				<section class="px-5 py-4">
-					<h3 class="mb-2 text-xs font-semibold tracking-wide text-ink-3 uppercase">Identity</h3>
+					<h3 class="mb-2 flex"><span class="yk-card__kicker">Identity</span></h3>
 					<RowList rows={[{ label: 'Subject', value: csr.subject || '-', mono: true }]} />
 				</section>
 
-				<section class="border-t border-slate-200 px-5 py-4 dark:border-slate-800">
-					<h3 class="mb-2 text-xs font-semibold tracking-wide text-ink-3 uppercase">
-						Key & signature
-					</h3>
+				<section class="border-t border-line px-5 py-4">
+					<h3 class="mb-2 flex"><span class="yk-card__kicker">Key & signature</span></h3>
 					<RowList
 						rows={[
 							{ label: 'Public key', value: csr.publicKey.label },
@@ -105,31 +101,25 @@
 				</section>
 
 				{#if csr.subjectAltNames.length || csr.extendedKeyUsage.length || csr.basicConstraints}
-					<section class="border-t border-slate-200 px-5 py-4 dark:border-slate-800">
-						<h3 class="mb-2 text-xs font-semibold tracking-wide text-ink-3 uppercase">
-							Requested extensions
-						</h3>
+					<section class="border-t border-line px-5 py-4">
+						<h3 class="mb-2 flex"><span class="yk-card__kicker">Requested extensions</span></h3>
 						<div class="space-y-3">
 							{#if csr.subjectAltNames.length}
 								<div>
-									<p class="mb-1.5 text-sm font-medium text-slate-500 dark:text-slate-400">
-										Subject Alternative Names
-									</p>
-									<div class="flex flex-wrap gap-1.5">
+									<p class="mb-2 text-sm font-medium text-ink-3">Subject Alternative Names</p>
+									<div class="flex flex-wrap gap-2">
 										{#each csr.subjectAltNames as san, i (i)}
-											<Badge tone="neutral">{san.type}: {san.value}</Badge>
+											<Badge tone="neutral" data>{san.type}: {san.value}</Badge>
 										{/each}
 									</div>
 								</div>
 							{/if}
 							{#if csr.extendedKeyUsage.length}
 								<div>
-									<p class="mb-1.5 text-sm font-medium text-slate-500 dark:text-slate-400">
-										Extended Key Usage
-									</p>
-									<div class="flex flex-wrap gap-1.5">
+									<p class="mb-2 text-sm font-medium text-ink-3">Extended Key Usage</p>
+									<div class="flex flex-wrap gap-2">
 										{#each csr.extendedKeyUsage as eku, i (i)}
-											<Badge tone="info">{eku}</Badge>
+											<Badge tone="neutral" data>{eku}</Badge>
 										{/each}
 									</div>
 								</div>

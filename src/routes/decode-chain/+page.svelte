@@ -78,9 +78,7 @@
 			{@const chain = flow.result}
 			<!-- One question owns this tool: does the chain hold. The band answers it,
 		     and the alert below stays only when there is something to fix. -->
-			<article
-				class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
-			>
+			<article class="yk-card block overflow-hidden p-0">
 				{#snippet chainBadges()}
 					{#if chain.consistent}<Badge tone="valid">Consistent</Badge>
 					{:else}<Badge tone="expired">Problems found</Badge>{/if}
@@ -111,7 +109,7 @@
 			{/if}
 
 			{#if !chain.consistent}
-				<Alert variant="warn" title="This chain does not hold">
+				<Alert variant="error" title="This chain does not hold">
 					<ul class="list-disc space-y-1 pl-5">
 						{#each chain.problems as problem, i (i)}
 							<li>{problem.message}</li>
@@ -128,14 +126,12 @@
 					{#if link.issuedByNext !== null}
 						<div class="flex items-center gap-2 py-2 pl-5 text-sm">
 							{#if link.issuedByNext}
-								<span
-									class="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400"
-								>
+								<span class="inline-flex items-center gap-2 text-verified">
 									<Icon name="check" size={16} />
 									Signature verified: issued by certificate #{link.index + 2}
 								</span>
 							{:else}
-								<span class="inline-flex items-center gap-1.5 text-red-600 dark:text-red-400">
+								<span class="inline-flex items-center gap-2 text-risk">
 									<Icon name="close" size={16} />
 									Signature not verified by certificate #{link.index + 2}
 								</span>

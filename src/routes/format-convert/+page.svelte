@@ -95,27 +95,19 @@
 			{@const items = flow.result}
 			{@const certItems = certs(items)}
 			{#if certItems.length}
-				<div
-					class="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3 dark:border-slate-800 dark:bg-slate-900"
-				>
-					<span class="text-sm text-slate-600 dark:text-slate-300">
+				<div class="yk-card flex-row flex-wrap items-center">
+					<span class="text-sm text-ink-2">
 						{certItems.length === 1 ? '1 certificate' : `${certItems.length} certificates`}, bundled
 						into a single file:
 					</span>
-					<button
-						type="button"
-						onclick={() => downloadPkcs7(certItems)}
-						class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-surface-2 dark:border-slate-700 dark:text-slate-200"
-					>
-						<Icon name="package" size={15} /> Download as PKCS#7 (.p7b)
+					<button type="button" onclick={() => downloadPkcs7(certItems)} class="yk-btn yk-btn--sm">
+						<span class="yk-btn__icon"><Icon name="package" size={16} /></span> Download as PKCS#7 (.p7b)
 					</button>
 				</div>
 			{/if}
 
 			{#each items as item, i (i)}
-				<article
-					class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
-				>
+				<article class="yk-card block overflow-hidden p-0">
 					<!-- The same answer layer as every decoder: the artefact names itself and
 					     its measure is stated once, before the encodings that follow. The
 					     armour label is not repeated as a badge, the PEM block spells it

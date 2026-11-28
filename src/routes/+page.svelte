@@ -52,17 +52,15 @@
 	<title>PKI-Toolbox, self-hosted PKI decoder</title>
 </svelte:head>
 
-<!-- Seuil : le semis à la pente 1/Φ² marque la bascule du chrome vers le
-     contenu. Localisé et fondu, jamais un fond plein (DA v2). -->
-<section class="yk-semis relative mb-6">
+<section class="mb-6">
 	<!-- The heading used to read "PKI toolbox", restating the wordmark sitting 40px
 	     above it: the largest type on the page for no information. It carries the
 	     promise now, and the claim that used to sit above it as an eyebrow is part
 	     of the sentence that follows, where it is read rather than decorated. -->
-	<h1 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-slate-50">
+	<h1 class="text-[length:var(--yk-text-h1)] leading-[var(--yk-leading-h1)] text-ink">
 		Decode a certificate without uploading it
 	</h1>
-	<p class="mt-3 max-w-2xl text-ink-2">
+	<p class="mt-3 max-w-2xl text-[length:var(--yk-text-lead)] text-ink-2">
 		X.509 certificates, signing requests, chains, revocation lists, keystores and raw ASN.1, read in
 		your browser, on your machine. Nothing you paste leaves the page.
 	</p>
@@ -86,8 +84,8 @@
 		{#if unknown}
 			<Alert variant="error" title="Nothing recognisable in there">
 				<p>
-					A PKI artefact is armoured text (<code class="font-mono text-xs">-----BEGIN …-----</code>)
-					or base64-encoded DER. Paste one of those, drop a file, or pick a tool below.
+					A PKI artefact is armoured text (<code class="yk-code">-----BEGIN …-----</code>) or
+					base64-encoded DER. Paste one of those, drop a file, or pick a tool below.
 				</p>
 			</Alert>
 		{/if}
@@ -98,32 +96,35 @@
 	{@const list = toolsByCategory(category.id)}
 	{#if list.length}
 		<section class="mb-8">
-			<!-- The label carried the page's structure in its faintest ink. It keeps
-			     the charter's mono kicker and takes the secondary step, with a
-			     hairline running out of it so the section reads as a boundary. -->
-			<div class="mb-3 flex items-center gap-3">
-				<h2 class="yk-kicker text-ink-2">{category.label}</h2>
-				<span class="h-px flex-1 bg-line"></span>
-			</div>
+			<!-- The charter's labelled divider: the category in mono capitals, with
+			     the hairline running out of it so the section reads as a boundary.
+			     The label sits in a span because the global heading rule would
+			     otherwise put the h2 back in Inter, in 600. -->
+			<h2 class="yk-divider yk-divider--labelled mb-3">
+				<span class="yk-divider__label font-normal">{category.label}</span>
+				<span class="yk-divider__line"></span>
+			</h2>
 			<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
 				{#each list as tool, i (tool.slug)}
-					<!-- The certificate decoder is roughly four visits in five. In a grid
-					     of equals it had the weight of the CRL decoder; it takes the full
-					     row now, which is the only primacy this page needs to state. -->
+					<!-- Each tool is a self-contained block, so a whole-card link (rule 3 of
+					     the charter): on hover its outline turns ink and its title takes the
+					     blue underline. The certificate decoder is roughly four visits in
+					     five. In a grid of equals it had the weight of the CRL decoder; it
+					     takes the full row now, which is the only primacy this page needs to
+					     state. -->
 					<a
 						href="/{tool.slug}"
-						class="group flex flex-col rounded-xl border border-slate-200 bg-white p-4 transition hover:border-teal-600 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 {category.id ===
-							'decode' && i === 0
+						class="yk-card {category.id === 'decode' && i === 0
 							? 'sm:col-span-2 xl:col-span-3'
 							: ''} {tool.status === 'planned' ? 'opacity-75' : ''}"
 					>
-						<div class="flex items-center gap-3">
+						<div class="flex items-center gap-3 self-stretch">
 							<span
-								class="yk-chip grid h-10 w-10 shrink-0 place-items-center bg-surface-2 text-slate-600 transition group-hover:bg-slate-200 dark:text-slate-300 dark:group-hover:bg-slate-700"
+								class="yk-chip grid h-10 w-10 shrink-0 place-items-center bg-surface-2 text-ink-2"
 							>
 								<Icon name={tool.icon} size={20} />
 							</span>
-							<span class="font-semibold text-slate-900 dark:text-slate-100">{tool.name}</span>
+							<span class="yk-card__title">{tool.name}</span>
 							<span class="ml-auto">
 								{#if tool.status === 'beta'}
 									<Badge tone="beta">Beta</Badge>
@@ -132,7 +133,7 @@
 								{/if}
 							</span>
 						</div>
-						<p class="mt-2.5 text-sm text-slate-500 dark:text-slate-400">{tool.description}</p>
+						<p class="yk-card__text">{tool.description}</p>
 					</a>
 				{/each}
 			</div>

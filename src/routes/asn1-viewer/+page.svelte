@@ -61,9 +61,7 @@
 			/>
 		{/if}
 		{#if flow.result}
-			<div
-				class="overflow-x-auto rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
-			>
+			<div class="yk-card block overflow-x-auto">
 				<Asn1Tree node={flow.result} />
 			</div>
 		{/if}

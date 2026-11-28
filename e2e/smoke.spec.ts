@@ -78,7 +78,7 @@ test('S2 navigate home → tool → home, then a second full document load', asy
 	await expect(page).toHaveURL(/\/decode-certificate$/);
 	await expect(page.getByRole('heading', { name: 'Certificate decoder', level: 1 })).toBeVisible();
 
-	// Back home via the wordmark (accessible name contains "pki-toolbox_").
+	// Back home via the brand link (accessible name "pki-toolbox").
 	await page
 		.getByRole('link', { name: /pki-toolbox/i })
 		.first()

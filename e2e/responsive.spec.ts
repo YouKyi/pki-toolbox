@@ -60,7 +60,8 @@ for (const [path, action] of PAGES) {
 				if (el.clientWidth === 0 || el.scrollWidth <= el.clientWidth + 1) continue;
 				if (inScroller(el)) continue; // reachable by scrolling
 				const cls = (el.className || '').toString();
-				if (cls.includes('sr-only') || cls.includes('truncate')) continue; // clipped by design
+				if (cls.includes('sr-only') || cls.includes('yk-skip') || cls.includes('truncate'))
+					continue; // clipped by design
 				clipped.push(
 					`<${el.tagName.toLowerCase()} class="${cls.slice(0, 60)}"> ` +
 						`${el.scrollWidth}px content in ${el.clientWidth}px box: ` +
