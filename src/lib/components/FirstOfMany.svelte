@@ -7,9 +7,14 @@
 	 * two lets a reader believe their file held a single certificate. The line
 	 * states the count and what is on screen; the carry line underneath already
 	 * offers the tool that reads them all.
+	 *
+	 * Anything else the paste carries (a key, a CSR, a block under a label this
+	 * tool does not recognise) was not read either, and the alert says so: a
+	 * decoy ahead of the certificate must not pass in silence.
 	 */
 	import Icon from './Icon.svelte';
-	import { splitBlocks } from '#lib/pki/pem.js';
+	import Alert from './Alert.svelte';
+	import { isCertificateLabel, splitBlocks, unreadBlocks } from '#lib/pki/pem.js';
 
 	type Props = {
 		/** What was decoded, as it was pasted. */
@@ -21,8 +26,10 @@
 	let { input, reading }: Props = $props();
 
 	const count = $derived(
-		splitBlocks(input).filter((block) => block.type.toUpperCase().endsWith('CERTIFICATE')).length
+		splitBlocks(input).filter((block) => isCertificateLabel(block.type)).length
 	);
+	// Every BEGIN marker that is not one of the certificates counted above.
+	const others = $derived(unreadBlocks(input, count));
 </script>
 
 {#if count > 1}
@@ -30,4 +37,10 @@
 		<Icon name="info" size={16} class="mt-0.5 shrink-0 text-ink-3" />
 		<span>This paste carries {count} certificates. {reading}</span>
 	</p>
+{/if}
+{#if others > 0}
+	<Alert variant="warn" title="Part of this paste was not read">
+		{others} other PEM block{others === 1 ? '' : 's'} of this paste {others === 1 ? 'was' : 'were'} not
+		read: not a certificate, or a label this tool does not recognise (labels are upper case, e.g. CERTIFICATE).
+	</Alert>
 {/if}

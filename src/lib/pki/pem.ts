@@ -152,6 +152,45 @@ export function splitBlocks(input: string): PemBlock[] {
 	}));
 }
 
+/**
+ * The labels that carry an X.509 certificate. The one predicate every tool
+ * uses, so detection, the decoders and the notices agree on what a paste holds.
+ */
+export function isCertificateLabel(type: string): boolean {
+	return type === 'CERTIFICATE' || type === 'X509 CERTIFICATE' || type === 'TRUSTED CERTIFICATE';
+}
+
+/**
+ * The certificate of a certificate block, as a plain `CERTIFICATE` PEM.
+ * `openssl x509 -trustout` writes a `TRUSTED CERTIFICATE`: the certificate DER
+ * followed by an X509_CERT_AUX trailer, which no certificate parser accepts.
+ * Its first DER element is the certificate; a body too malformed to measure is
+ * handed on unchanged so the parser reports it.
+ */
+export function certificatePem(block: PemBlock): string {
+	if (block.type !== 'TRUSTED CERTIFICATE') return block.pem;
+	const der = pemToDer(block.pem);
+	const first = der[1];
+	const count = first & 0x80 ? first & 0x7f : 0;
+	let length = count ? 0 : first;
+	for (let i = 0; i < count; i++) length = length * 256 + der[2 + i];
+	const end = 2 + count + length;
+	return derToPem(end <= der.length ? der.subarray(0, end) : der);
+}
+
+/**
+ * How many `-----BEGIN ` markers of the input the caller did not read, given
+ * that it read `used` blocks. Counts raw markers, not `splitBlocks` results, so
+ * a block under a label the app does not recognise is counted too. Linear.
+ */
+export function unreadBlocks(input: string, used: number): number {
+	let markers = 0;
+	for (let at = input.indexOf(BEGIN_PREFIX); at !== -1; at = input.indexOf(BEGIN_PREFIX, at + 1)) {
+		markers += 1;
+	}
+	return Math.max(0, markers - used);
+}
+
 /** True when the string contains at least one PEM armoured block. */
 export function looksLikePem(input: string): boolean {
 	return blockRanges(input).length > 0;

@@ -22,7 +22,14 @@ import {
 	type Name
 } from '@peculiar/x509';
 import { ekuName, extensionName } from './oids';
-import { assertInputSize, pemToX509Der, splitBlocks } from './pem';
+import {
+	assertInputSize,
+	certificatePem,
+	isCertificateLabel,
+	pemToX509Der,
+	splitBlocks,
+	unreadBlocks
+} from './pem';
 import {
 	bytesToHex,
 	humanKeyAlgorithm,
@@ -225,15 +232,21 @@ export async function decodeCertificate(input: string): Promise<DecodedCertifica
 	assertInputSize(input);
 
 	/**
-	 * A server bundle is a private key followed by its certificate, which is what
-	 * `openssl` writes and what a reader pastes. Handing the whole text to the
-	 * parser makes it choke on the key, so the certificate is sliced out first
-	 * when the input carries several armoured blocks. A single block, or a bare
-	 * base64 DER, is passed through untouched.
+	 * `splitBlocks` decides which block is read, never the parser: handed the
+	 * raw text, it reads the first PEM-shaped block under any label, so a
+	 * lowercase decoy ahead of the real certificate would be shown here while
+	 * every other tool read the real one. A server bundle (key then certificate)
+	 * reads its certificate. Only a paste with no BEGIN marker at all, a bare
+	 * base64 DER, goes to the parser as it is.
 	 */
-	const blocks = splitBlocks(input);
-	const armoured = blocks.find((block) => block.type.toUpperCase().endsWith('CERTIFICATE'));
-	const source = blocks.length > 1 && armoured ? armoured.pem : input;
+	const armoured = splitBlocks(input).find((block) => isCertificateLabel(block.type));
+	if (!armoured && unreadBlocks(input, 0) > 0) {
+		throw new Error(
+			'This does not look like an X.509 certificate (no PEM block labelled CERTIFICATE was found; ' +
+				'labels are upper case, e.g. -----BEGIN CERTIFICATE-----).'
+		);
+	}
+	const source = armoured ? certificatePem(armoured) : input;
 
 	let cert: X509Certificate;
 	try {

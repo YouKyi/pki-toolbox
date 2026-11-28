@@ -7,7 +7,7 @@
  * certificate decoder produced a parse error about a certificate the reader
  * never claimed to have. Pure functions, no DOM, no crypto.
  */
-import { base64ToBytes, pemToDer, splitBlocks, type PemBlock } from './pem';
+import { base64ToBytes, isCertificateLabel, pemToDer, splitBlocks, type PemBlock } from './pem';
 
 export type ArtefactKind =
 	| 'certificate'
@@ -46,9 +46,6 @@ const BY_KIND: Record<ArtefactKind, { label: string; slug: string | null }> = {
 
 /** PEM labels, as OpenSSL and everything downstream of it write them. */
 const BY_LABEL: Record<string, ArtefactKind> = {
-	CERTIFICATE: 'certificate',
-	'TRUSTED CERTIFICATE': 'certificate',
-	'X509 CERTIFICATE': 'certificate',
 	'CERTIFICATE REQUEST': 'csr',
 	'NEW CERTIFICATE REQUEST': 'csr',
 	'X509 CRL': 'crl',
@@ -63,6 +60,11 @@ const BY_LABEL: Record<string, ArtefactKind> = {
 	'PUBLIC KEY': 'public-key',
 	'RSA PUBLIC KEY': 'public-key'
 };
+
+/** The artefact a PEM label names; certificates by the predicate every tool shares. */
+function kindOfLabel(type: string): ArtefactKind | undefined {
+	return isCertificateLabel(type) ? 'certificate' : BY_LABEL[type.toUpperCase()];
+}
 
 /**
  * The other tools that read the same artefact, in the order a reader is likely
@@ -245,7 +247,7 @@ export function detectArtefact(input: string): Detected | null {
 	const blocks = splitBlocks(text);
 	if (blocks.length) {
 		const kinds = blocks
-			.map((block) => blockKeyKind(block) ?? BY_LABEL[block.type.toUpperCase()])
+			.map((block) => blockKeyKind(block) ?? kindOfLabel(block.type))
 			.filter((kind): kind is ArtefactKind => Boolean(kind));
 		if (!kinds.length) return detectPrivateKey(text);
 
@@ -267,7 +269,7 @@ export function detectArtefact(input: string): Detected | null {
 			// A keystore armoured as a certificate is what a dropped `.p12` used to
 			// become, so the bytes get the last word over the label.
 			const first = blocks.find(
-				(block) => !blockKeyKind(block) && BY_LABEL[block.type.toUpperCase()] === 'certificate'
+				(block) => !blockKeyKind(block) && kindOfLabel(block.type) === 'certificate'
 			);
 			try {
 				const bytes = base64ToBytes(

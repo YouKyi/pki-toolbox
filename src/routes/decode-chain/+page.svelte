@@ -86,6 +86,17 @@
 			/>
 		</article>
 
+		{#if chain.ignored > 0}
+			<Alert variant="warn" title="Part of this paste was not read">
+				{chain.ignored} PEM block{chain.ignored === 1 ? '' : 's'} of this paste {chain.ignored === 1
+					? 'was'
+					: 'were'} not read: not a certificate, or a label this tool does not recognise (labels are upper
+				case, e.g. CERTIFICATE). The chain above does not cover {chain.ignored === 1
+					? 'it'
+					: 'them'}.
+			</Alert>
+		{/if}
+
 		{#if !chain.complete}
 			<Alert variant="warn" title="Incomplete or unordered chain">
 				A signature could not be verified, or the chain does not end with a valid self-signed root.

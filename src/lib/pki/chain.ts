@@ -9,7 +9,14 @@
 // @peculiar/x509 v2 requires a Reflect metadata polyfill on the consumer side.
 import '@abraham/reflection';
 import { X509Certificate, cryptoProvider } from '@peculiar/x509';
-import { splitBlocks, assertInputSize, pemToX509Der } from './pem';
+import {
+	splitBlocks,
+	assertInputSize,
+	certificatePem,
+	isCertificateLabel,
+	pemToX509Der,
+	unreadBlocks
+} from './pem';
 import { decodeCertificate, type DecodedCertificate } from './parse';
 
 export type ChainRole = 'leaf' | 'intermediate' | 'root';
@@ -30,6 +37,8 @@ export type DecodedChain = {
 	links: ChainLink[];
 	/** True when every link is verified and the chain ends in a verified self-signed root. */
 	complete: boolean;
+	/** BEGIN markers of the paste whose block was not read as a certificate. */
+	ignored: number;
 };
 
 /**
@@ -63,9 +72,12 @@ async function isSignedBy(cert: X509Certificate, issuer: X509Certificate): Promi
  */
 export async function decodeChain(pem: string): Promise<DecodedChain> {
 	assertInputSize(pem);
-	const blocks = splitBlocks(pem).filter(
-		(b) => b.type === 'CERTIFICATE' || b.type === 'X509 CERTIFICATE'
-	);
+	// A TRUSTED CERTIFICATE is read as its certificate; anything else the paste
+	// carries is counted, so the page can say what the chain does not cover.
+	const blocks = splitBlocks(pem)
+		.filter((b) => isCertificateLabel(b.type))
+		.map((b) => ({ ...b, pem: certificatePem(b) }));
+	const ignored = unreadBlocks(pem, blocks.length);
 	if (blocks.length === 0) {
 		throw new Error('No PEM CERTIFICATE block was found in the input.');
 	}
@@ -93,5 +105,5 @@ export async function decodeChain(pem: string): Promise<DecodedChain> {
 	const last = x509[x509.length - 1];
 	const endsInRoot = decoded[decoded.length - 1].isSelfSigned && (await isSignedBy(last, last));
 
-	return { links, complete: allLinked && endsInRoot };
+	return { links, complete: allLinked && endsInRoot, ignored };
 }
