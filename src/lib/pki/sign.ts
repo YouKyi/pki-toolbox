@@ -20,6 +20,7 @@ import {
 	type PublicKeyType
 } from '@peculiar/x509';
 import { pemToDer, derToPem, assertInputSize, pemToX509Der } from './pem';
+import { isValidDate } from './format';
 import { certificateExtensions, extensionByOid } from './parse';
 import {
 	ALGORITHMS,
@@ -261,7 +262,12 @@ export async function issueCertificate(
 	const notAfter = new Date(notBefore.getTime() + opts.validityDays * 86_400_000);
 
 	const warnings: string[] = [];
-	if (notAfter > ca.cert.notAfter) {
+	// An unreadable CA expiry compares false and used to suppress the warning.
+	if (!isValidDate(ca.cert.notAfter)) {
+		warnings.push(
+			"The CA certificate's expiry date cannot be read; the chain may not verify for the requested validity."
+		);
+	} else if (notAfter > ca.cert.notAfter) {
 		warnings.push(
 			`The requested validity ends after the CA certificate expires (${ca.cert.notAfter.toISOString().slice(0, 10)}); the chain will not verify past that date.`
 		);

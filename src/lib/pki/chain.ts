@@ -96,11 +96,13 @@ function findProblems(links: ChainLink[]): ChainProblem[] {
 	links.forEach(({ certificate: cert, issuedByNext }, i) => {
 		const n = i + 1;
 		if (cert.validity !== 'valid') {
-			add(
-				i,
-				'validity',
-				`Certificate #${n} is ${cert.validity === 'expired' ? 'expired' : 'not yet valid'}.`
-			);
+			const state =
+				cert.validity === 'expired'
+					? 'is expired'
+					: cert.validity === 'not-yet-valid'
+						? 'is not yet valid'
+						: 'has validity dates that cannot be read';
+			add(i, 'validity', `Certificate #${n} ${state}.`);
 		}
 
 		const next = links[i + 1]?.certificate;

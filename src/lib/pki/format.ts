@@ -128,13 +128,27 @@ export function humanSignatureAlgorithm(algorithm: unknown): string {
 	return `${hash} with ${family}`;
 }
 
+/**
+ * True for a Date that holds a real instant. asn1js can decode a malformed
+ * time into an Invalid Date without throwing, and every comparison against one
+ * is false: a check such as `now > notAfter` then silently passes.
+ */
+export function isValidDate(date: Date | null | undefined): date is Date {
+	return date instanceof Date && !Number.isNaN(date.getTime());
+}
+
 /** Format a date in a compact, locale-independent UTC form. */
 export function formatDate(date: Date): string {
-	if (!(date instanceof Date) || Number.isNaN(date.getTime())) return 'Invalid date';
+	if (!isValidDate(date)) return 'Invalid date';
 	return date
 		.toISOString()
 		.replace('T', ' ')
 		.replace(/\.\d+Z$/, ' UTC');
+}
+
+/** ISO 8601 form for a `datetime` attribute, or undefined where `toISOString()` would throw. */
+export function isoDate(date: Date | null | undefined): string | undefined {
+	return isValidDate(date) ? date.toISOString() : undefined;
 }
 
 /** Whole days between two dates (b − a), rounded down. */

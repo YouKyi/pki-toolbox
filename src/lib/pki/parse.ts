@@ -35,6 +35,7 @@ import {
 	humanKeyAlgorithm,
 	humanSignatureAlgorithm,
 	daysBetween,
+	isValidDate,
 	type KeyAlgorithmInfo
 } from './format';
 
@@ -47,7 +48,8 @@ export type SubjectAltName = { type: string; value: string };
 /** Summary of an X.509 extension we list but do not fully decode. */
 export type ExtensionInfo = { oid: string; name: string; critical: boolean };
 
-export type ValidityStatus = 'valid' | 'expired' | 'not-yet-valid';
+/** 'invalid': a validity date did not decode to a real instant, so no verdict holds. */
+export type ValidityStatus = 'valid' | 'expired' | 'not-yet-valid' | 'invalid';
 
 export type BasicConstraintsInfo = { ca: boolean; pathLength?: number };
 
@@ -61,7 +63,8 @@ export type DecodedCertificate = {
 	notBefore: Date;
 	notAfter: Date;
 	validity: ValidityStatus;
-	daysUntilExpiry: number;
+	/** Null when `validity` is 'invalid'. */
+	daysUntilExpiry: number | null;
 	publicKey: KeyAlgorithmInfo;
 	signatureAlgorithm: string;
 	fingerprints: { sha1: string; sha256: string; sha512: string };
@@ -272,8 +275,15 @@ export async function decodeCertificate(input: string): Promise<DecodedCertifica
 	const basicConstraints = readBasicConstraints(extensions);
 	const ku = extensionByOid<KeyUsagesExtension>(extensions, OID_KEY_USAGE);
 	const now = new Date();
-	const validity: ValidityStatus =
-		now < cert.notBefore ? 'not-yet-valid' : now > cert.notAfter ? 'expired' : 'valid';
+	// An Invalid Date compares false both ways and used to read as 'valid'.
+	const datesOk = isValidDate(cert.notBefore) && isValidDate(cert.notAfter);
+	const validity: ValidityStatus = !datesOk
+		? 'invalid'
+		: now < cert.notBefore
+			? 'not-yet-valid'
+			: now > cert.notAfter
+				? 'expired'
+				: 'valid';
 
 	return {
 		kind: 'certificate',
@@ -285,7 +295,7 @@ export async function decodeCertificate(input: string): Promise<DecodedCertifica
 		notBefore: cert.notBefore,
 		notAfter: cert.notAfter,
 		validity,
-		daysUntilExpiry: daysBetween(now, cert.notAfter),
+		daysUntilExpiry: datesOk ? daysBetween(now, cert.notAfter) : null,
 		publicKey: humanKeyAlgorithm(cert.publicKey.algorithm, cert.publicKey.rawData),
 		signatureAlgorithm: humanSignatureAlgorithm(cert.signatureAlgorithm),
 		fingerprints: { sha1, sha256, sha512 },

@@ -3,7 +3,7 @@
 	import { createDecodeFlow } from '#lib/decodeFlow.svelte.js';
 	import { decodeCrl, type DecodedCrl } from '#lib/pki/crl.js';
 	import { crlFreshness } from '#lib/pki/crl-freshness.js';
-	import { formatDate } from '#lib/pki/format.js';
+	import { formatDate, isoDate } from '#lib/pki/format.js';
 	import { TEST_CRL } from '#lib/samples.js';
 	import ToolHeader from '#lib/components/ToolHeader.svelte';
 	import PemInput from '#lib/components/PemInput.svelte';
@@ -74,7 +74,8 @@
 			class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
 		>
 			{#snippet crlBadges()}
-				{#if fresh.overdue}<Badge tone="expired">Overdue</Badge>
+				{#if crl.unusableDates.length}<Badge tone="expired">Invalid dates</Badge>
+				{:else if fresh.overdue}<Badge tone="expired">Overdue</Badge>
 				{:else if crl.nextUpdate}<Badge tone="valid">Current</Badge>{/if}
 			{/snippet}
 			<VerdictBand
@@ -82,7 +83,7 @@
 				title={issuerName(crl)}
 				lead="Next update"
 				value={crl.nextUpdate ? formatDate(crl.nextUpdate) : 'not announced'}
-				datetime={crl.nextUpdate?.toISOString()}
+				datetime={isoDate(crl.nextUpdate)}
 				note={fresh.note}
 				meta={`${revoked(crl)} · issued ${formatDate(crl.thisUpdate)}`}
 				badges={crlBadges}

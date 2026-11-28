@@ -7,6 +7,7 @@
  * as one.
  */
 import type { DecodedCrl } from './crl';
+import { isValidDate } from './format';
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
@@ -19,6 +20,8 @@ export function crlFreshness(
 	now: Date
 ): { note: string; overdue: boolean } {
 	if (!crl.nextUpdate) return { note: 'no next update announced', overdue: false };
+	// An Invalid Date compares false both ways and would read as current.
+	if (!isValidDate(crl.nextUpdate)) return { note: 'unreadable', overdue: false };
 	const ms = crl.nextUpdate.getTime() - now.getTime();
 
 	if (ms < 0) {

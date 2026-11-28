@@ -10,6 +10,7 @@
 		type KeyAlgorithmChoice
 	} from '#lib/pki/generate.js';
 	import { decodeCsr, decodeCertificate, type DecodedCertificate } from '#lib/pki/parse.js';
+	import { isoDate } from '#lib/pki/format.js';
 	import type { IssuedCertificate } from '#lib/pki/sign.js';
 	import ToolHeader from '#lib/components/ToolHeader.svelte';
 	import PemInput from '#lib/components/PemInput.svelte';
@@ -258,7 +259,8 @@
 		{/if}
 		{#if ca}
 			<Alert variant="info" title="CA loaded">
-				{ca.cert.subject}, valid until {ca.cert.notAfter.toISOString().slice(0, 10)}
+				{ca.cert.subject}, valid until {isoDate(ca.cert.notAfter)?.slice(0, 10) ??
+					'an unreadable date'}
 			</Alert>
 			{#each ca.warnings as warning (warning)}
 				<Alert variant="warn" title="Warning">{warning}</Alert>

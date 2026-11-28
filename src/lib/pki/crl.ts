@@ -5,7 +5,7 @@
 import '@abraham/reflection';
 import { X509Crl } from '@peculiar/x509';
 import * as asn1js from 'asn1js';
-import { humanSignatureAlgorithm, formatSerial } from './format';
+import { humanSignatureAlgorithm, formatSerial, isValidDate } from './format';
 import { assertInputSize, pemToX509Der } from './pem';
 
 /** RFC 5280 §5.3.1 revocation reason codes. */
@@ -33,6 +33,12 @@ export type DecodedCrl = {
 	issuer: string;
 	thisUpdate: Date;
 	nextUpdate: Date | null;
+	/**
+	 * Times that decoded to an Invalid Date (asn1js does not reject every
+	 * malformed time). Such a field is present but carries no instant: it must
+	 * not read as current, nor as absent.
+	 */
+	unusableDates: ('thisUpdate' | 'nextUpdate')[];
 	signatureAlgorithm: string;
 	entryCount: number;
 	entries: CrlEntry[];
@@ -91,11 +97,17 @@ export function decodeCrl(input: string): DecodedCrl {
 		};
 	});
 
+	const nextUpdate = crl.nextUpdate ?? null;
+	const unusableDates: DecodedCrl['unusableDates'] = [];
+	if (!isValidDate(crl.thisUpdate)) unusableDates.push('thisUpdate');
+	if (nextUpdate && !isValidDate(nextUpdate)) unusableDates.push('nextUpdate');
+
 	return {
 		kind: 'crl',
 		issuer: crl.issuer,
 		thisUpdate: crl.thisUpdate,
-		nextUpdate: crl.nextUpdate ?? null,
+		nextUpdate,
+		unusableDates,
 		signatureAlgorithm: humanSignatureAlgorithm(crl.signatureAlgorithm),
 		entryCount: entries.length,
 		entries

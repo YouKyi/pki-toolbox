@@ -35,4 +35,11 @@ describe('crlFreshness', () => {
 			overdue: false
 		});
 	});
+
+	it('calls an Invalid Date unreadable, never current', () => {
+		expect(crlFreshness({ nextUpdate: new Date(Number.NaN) }, NOW)).toEqual({
+			note: 'unreadable',
+			overdue: false
+		});
+	});
 });
