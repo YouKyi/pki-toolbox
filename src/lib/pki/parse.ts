@@ -22,12 +22,20 @@ import {
 	type Name
 } from '@peculiar/x509';
 import { ekuName, extensionName } from './oids';
-import { assertInputSize, splitBlocks } from './pem';
+import {
+	assertInputSize,
+	certificatePem,
+	isCertificateLabel,
+	pemToX509Der,
+	splitBlocks,
+	unreadBlocks
+} from './pem';
 import {
 	bytesToHex,
 	humanKeyAlgorithm,
 	humanSignatureAlgorithm,
 	daysBetween,
+	isValidDate,
 	type KeyAlgorithmInfo
 } from './format';
 
@@ -40,7 +48,8 @@ export type SubjectAltName = { type: string; value: string };
 /** Summary of an X.509 extension we list but do not fully decode. */
 export type ExtensionInfo = { oid: string; name: string; critical: boolean };
 
-export type ValidityStatus = 'valid' | 'expired' | 'not-yet-valid';
+/** 'invalid': a validity date did not decode to a real instant, so no verdict holds. */
+export type ValidityStatus = 'valid' | 'expired' | 'not-yet-valid' | 'invalid';
 
 export type BasicConstraintsInfo = { ca: boolean; pathLength?: number };
 
@@ -54,7 +63,8 @@ export type DecodedCertificate = {
 	notBefore: Date;
 	notAfter: Date;
 	validity: ValidityStatus;
-	daysUntilExpiry: number;
+	/** Null when `validity` is 'invalid'. */
+	daysUntilExpiry: number | null;
 	publicKey: KeyAlgorithmInfo;
 	signatureAlgorithm: string;
 	fingerprints: { sha1: string; sha256: string; sha512: string };
@@ -64,6 +74,10 @@ export type DecodedCertificate = {
 	extendedKeyUsage: string[];
 	extensions: ExtensionInfo[];
 	isCA: boolean;
+	/**
+	 * True when the subject equals the issuer AND the signature verifies with the
+	 * certificate's own public key. A DN match alone only makes it self-issued.
+	 */
 	isSelfSigned: boolean;
 	der: Uint8Array;
 };
@@ -225,19 +239,25 @@ export async function decodeCertificate(input: string): Promise<DecodedCertifica
 	assertInputSize(input);
 
 	/**
-	 * A server bundle is a private key followed by its certificate, which is what
-	 * `openssl` writes and what a reader pastes. Handing the whole text to the
-	 * parser makes it choke on the key, so the certificate is sliced out first
-	 * when the input carries several armoured blocks. A single block, or a bare
-	 * base64 DER, is passed through untouched.
+	 * `splitBlocks` decides which block is read, never the parser: handed the
+	 * raw text, it reads the first PEM-shaped block under any label, so a
+	 * lowercase decoy ahead of the real certificate would be shown here while
+	 * every other tool read the real one. A server bundle (key then certificate)
+	 * reads its certificate. Only a paste with no BEGIN marker at all, a bare
+	 * base64 DER, goes to the parser as it is.
 	 */
-	const blocks = splitBlocks(input);
-	const armoured = blocks.find((block) => block.type.toUpperCase().endsWith('CERTIFICATE'));
-	const source = blocks.length > 1 && armoured ? armoured.pem : input;
+	const armoured = splitBlocks(input).find((block) => isCertificateLabel(block.type));
+	if (!armoured && unreadBlocks(input, 0) > 0) {
+		throw new Error(
+			'This does not look like an X.509 certificate (no PEM block labelled CERTIFICATE was found; ' +
+				'labels are upper case, e.g. -----BEGIN CERTIFICATE-----).'
+		);
+	}
+	const source = armoured ? certificatePem(armoured) : input;
 
 	let cert: X509Certificate;
 	try {
-		cert = new X509Certificate(source);
+		cert = new X509Certificate(pemToX509Der(source));
 	} catch (e) {
 		throw new Error(`This does not look like an X.509 certificate (${errMessage(e)}).`, {
 			cause: e
@@ -255,8 +275,15 @@ export async function decodeCertificate(input: string): Promise<DecodedCertifica
 	const basicConstraints = readBasicConstraints(extensions);
 	const ku = extensionByOid<KeyUsagesExtension>(extensions, OID_KEY_USAGE);
 	const now = new Date();
-	const validity: ValidityStatus =
-		now < cert.notBefore ? 'not-yet-valid' : now > cert.notAfter ? 'expired' : 'valid';
+	// An Invalid Date compares false both ways and used to read as 'valid'.
+	const datesOk = isValidDate(cert.notBefore) && isValidDate(cert.notAfter);
+	const validity: ValidityStatus = !datesOk
+		? 'invalid'
+		: now < cert.notBefore
+			? 'not-yet-valid'
+			: now > cert.notAfter
+				? 'expired'
+				: 'valid';
 
 	return {
 		kind: 'certificate',
@@ -268,8 +295,8 @@ export async function decodeCertificate(input: string): Promise<DecodedCertifica
 		notBefore: cert.notBefore,
 		notAfter: cert.notAfter,
 		validity,
-		daysUntilExpiry: daysBetween(now, cert.notAfter),
-		publicKey: humanKeyAlgorithm(cert.publicKey.algorithm),
+		daysUntilExpiry: datesOk ? daysBetween(now, cert.notAfter) : null,
+		publicKey: humanKeyAlgorithm(cert.publicKey.algorithm, cert.publicKey.rawData),
 		signatureAlgorithm: humanSignatureAlgorithm(cert.signatureAlgorithm),
 		fingerprints: { sha1, sha256, sha512 },
 		subjectAltNames: readSubjectAltNames(extensions),
@@ -282,9 +309,18 @@ export async function decodeCertificate(input: string): Promise<DecodedCertifica
 			critical: e.critical
 		})),
 		isCA: basicConstraints?.ca ?? false,
-		isSelfSigned: cert.subject === cert.issuer,
+		isSelfSigned: cert.subject === cert.issuer && (await isSignedBy(cert, cert)),
 		der
 	};
+}
+
+/** Verify `cert`'s signature against `issuer`'s public key (signature only). */
+export async function isSignedBy(cert: X509Certificate, issuer: X509Certificate): Promise<boolean> {
+	try {
+		return await cert.verify({ publicKey: issuer.publicKey, signatureOnly: true });
+	} catch {
+		return false;
+	}
 }
 
 /**
@@ -296,7 +332,7 @@ export async function decodeCsr(input: string): Promise<DecodedCsr> {
 
 	let csr: Pkcs10CertificateRequest;
 	try {
-		csr = new Pkcs10CertificateRequest(input);
+		csr = new Pkcs10CertificateRequest(pemToX509Der(input));
 	} catch (e) {
 		throw new Error(`This does not look like a PKCS#10 request (${errMessage(e)}).`, {
 			cause: e
@@ -308,7 +344,7 @@ export async function decodeCsr(input: string): Promise<DecodedCsr> {
 		kind: 'csr',
 		subject: csr.subject,
 		subjectParts: nameParts(csr.subjectName),
-		publicKey: humanKeyAlgorithm(csr.publicKey.algorithm),
+		publicKey: humanKeyAlgorithm(csr.publicKey.algorithm, csr.publicKey.rawData),
 		signatureAlgorithm: humanSignatureAlgorithm(csr.signatureAlgorithm),
 		subjectAltNames: readSubjectAltNames(requested),
 		extendedKeyUsage: readExtendedKeyUsage(requested),

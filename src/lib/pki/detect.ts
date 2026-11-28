@@ -7,7 +7,7 @@
  * certificate decoder produced a parse error about a certificate the reader
  * never claimed to have. Pure functions, no DOM, no crypto.
  */
-import { base64ToBytes, splitBlocks } from './pem';
+import { base64ToBytes, isCertificateLabel, pemToDer, splitBlocks, type PemBlock } from './pem';
 
 export type ArtefactKind =
 	| 'certificate'
@@ -46,9 +46,6 @@ const BY_KIND: Record<ArtefactKind, { label: string; slug: string | null }> = {
 
 /** PEM labels, as OpenSSL and everything downstream of it write them. */
 const BY_LABEL: Record<string, ArtefactKind> = {
-	CERTIFICATE: 'certificate',
-	'TRUSTED CERTIFICATE': 'certificate',
-	'X509 CERTIFICATE': 'certificate',
 	'CERTIFICATE REQUEST': 'csr',
 	'NEW CERTIFICATE REQUEST': 'csr',
 	'X509 CRL': 'crl',
@@ -63,6 +60,11 @@ const BY_LABEL: Record<string, ArtefactKind> = {
 	'PUBLIC KEY': 'public-key',
 	'RSA PUBLIC KEY': 'public-key'
 };
+
+/** The artefact a PEM label names; certificates by the predicate every tool shares. */
+function kindOfLabel(type: string): ArtefactKind | undefined {
+	return isCertificateLabel(type) ? 'certificate' : BY_LABEL[type.toUpperCase()];
+}
 
 /**
  * The other tools that read the same artefact, in the order a reader is likely
@@ -105,10 +107,131 @@ export function isPkcs12(bytes: Uint8Array): boolean {
 	return bytes[header] === 0x02 && bytes[header + 1] === 0x01 && bytes[header + 2] === 0x03;
 }
 
+type KeyKind = 'private-key' | 'encrypted-private-key';
+type Tlv = { tag: number; start: number; end: number };
+
+/**
+ * Any armour that calls itself a private key, in any case, complete or not:
+ * `ED25519 PRIVATE KEY`, `PGP PRIVATE KEY BLOCK`, a lowercase label, a BEGIN
+ * whose END never came, a block nested where the strict grammar of
+ * `splitBlocks` does not look. For covering a key, a marker is enough; nothing
+ * is decoded from it. The label cannot hold a dash or a line break, so each
+ * attempt stops at the next one and the scan stays linear.
+ */
+const KEY_MARKER = /-----BEGIN ([^-\r\n]*)PRIVATE KEY/i;
+
+function markerKind(label: string): KeyKind {
+	return /ENCRYPTED/i.test(label) ? 'encrypted-private-key' : 'private-key';
+}
+
+/**
+ * One DER header, definite lengths only. Nothing this file looks for uses an
+ * indefinite length, a high tag number or a length past four bytes, so any of
+ * those simply means "not a key".
+ */
+function readTlv(bytes: Uint8Array, offset: number): Tlv | null {
+	if (offset + 2 > bytes.length) return null;
+	const tag = bytes[offset];
+	if ((tag & 0x1f) === 0x1f) return null;
+	let length = bytes[offset + 1];
+	let start = offset + 2;
+	if (length & 0x80) {
+		const count = length & 0x7f;
+		if (count === 0 || count > 4 || start + count > bytes.length) return null;
+		length = 0;
+		for (let i = 0; i < count; i++) length = length * 256 + bytes[start + i];
+		start += count;
+	}
+	const end = start + length;
+	return end <= bytes.length ? { tag, start, end } : null;
+}
+
+/**
+ * The top-level fields of a SEQUENCE, and only those: a key is recognised by
+ * its outline, so a multi-megabyte CRL costs a handful of header reads, not a
+ * parse. More than ten fields is already something else.
+ */
+function fieldsOf(bytes: Uint8Array): Tlv[] | null {
+	const outer = readTlv(bytes, 0);
+	if (!outer || outer.tag !== 0x30 || outer.end !== bytes.length) return null;
+	const fields: Tlv[] = [];
+	for (let at = outer.start; at < outer.end;) {
+		const field = readTlv(bytes, at);
+		if (!field || fields.length === 10) return null;
+		fields.push(field);
+		at = field.end;
+	}
+	return fields;
+}
+
+/**
+ * The private-key structures OpenSSL, WebCrypto and every keystore write, told
+ * apart from everything else this product reads by their first fields:
+ *
+ * - PKCS#8 `{ INTEGER 0|1, AlgorithmIdentifier, OCTET STRING, … }`
+ * - EncryptedPrivateKeyInfo `{ AlgorithmIdentifier, OCTET STRING }`
+ * - SEC1 `{ INTEGER 1, OCTET STRING, [0]?, [1]? }`
+ * - PKCS#1 `{ INTEGER 0|1, INTEGER × 8, … }`
+ *
+ * A certificate, CSR or CRL opens on a SEQUENCE and ends on a BIT STRING, a
+ * public key ends on a BIT STRING, a PKCS#7 opens on an OID and a PKCS#12 on
+ * INTEGER 3: none of them fits. A bare DigestInfo would read as an encrypted
+ * key, which only ever covers it.
+ */
+function derKeyKind(bytes: Uint8Array): KeyKind | null {
+	const fields = fieldsOf(bytes);
+	if (!fields || fields.length < 2) return null;
+	const [first, second, third] = fields;
+	const isAlgorithm = (field: Tlv) => {
+		if (field.tag !== 0x30) return false;
+		const oid = readTlv(bytes, field.start);
+		return oid?.tag === 0x06 && oid.end <= field.end;
+	};
+	if (fields.length === 2 && isAlgorithm(first) && second.tag === 0x04) {
+		return 'encrypted-private-key';
+	}
+	const version = first.tag === 0x02 && first.end - first.start === 1 ? bytes[first.start] : -1;
+	if (version !== 0 && version !== 1) return null;
+	if (isAlgorithm(second) && third?.tag === 0x04) return 'private-key';
+	const optional = fields.slice(2).every((field) => field.tag === 0xa0 || field.tag === 0xa1);
+	if (version === 1 && second.tag === 0x04 && optional) return 'private-key';
+	if (fields.length >= 9 && fields.slice(0, 9).every((field) => field.tag === 0x02)) {
+		return 'private-key';
+	}
+	return null;
+}
+
+/**
+ * A key in raw bytes: DER, or the text of a PEM file that was base64-encoded
+ * once more, which is what a dropped key file with a byte-order mark used to
+ * become. Every DER artefact opens on 0x30, so the text read never runs on one.
+ */
+function bytesKeyKind(bytes: Uint8Array): KeyKind | null {
+	if (bytes[0] === 0x30) return derKeyKind(bytes);
+	const marker = KEY_MARKER.exec(new TextDecoder().decode(bytes));
+	return marker ? markerKind(marker[1]) : null;
+}
+
+/**
+ * A block is key material by its label, by a key's armour nested inside it, or
+ * by its body whatever the label says.
+ */
+function blockKeyKind(block: PemBlock): KeyKind | null {
+	const marker = KEY_MARKER.exec(block.pem);
+	if (marker) return markerKind(marker[1]);
+	try {
+		return bytesKeyKind(pemToDer(block.pem));
+	} catch {
+		return null;
+	}
+}
+
 /** Detect from raw bytes: a dropped file, or the body of a PEM block. */
 export function detectBytes(bytes: Uint8Array): Detected | null {
 	if (bytes.length < 4) return null;
 	if (isPkcs12(bytes)) return { kind: 'pkcs12', ...BY_KIND.pkcs12 };
+	const key = bytesKeyKind(bytes);
+	if (key) return { kind: key, ...BY_KIND[key] };
 	if (bytes[0] === 0x30) return { kind: 'der', ...BY_KIND.der };
 	return null;
 }
@@ -124,9 +247,9 @@ export function detectArtefact(input: string): Detected | null {
 	const blocks = splitBlocks(text);
 	if (blocks.length) {
 		const kinds = blocks
-			.map((block) => BY_LABEL[block.type.toUpperCase()])
+			.map((block) => blockKeyKind(block) ?? kindOfLabel(block.type))
 			.filter((kind): kind is ArtefactKind => Boolean(kind));
-		if (!kinds.length) return null;
+		if (!kinds.length) return detectPrivateKey(text);
 
 		/**
 		 * A server bundle is a private key followed by its certificate, and that
@@ -145,7 +268,9 @@ export function detectArtefact(input: string): Detected | null {
 			}
 			// A keystore armoured as a certificate is what a dropped `.p12` used to
 			// become, so the bytes get the last word over the label.
-			const first = blocks.find((block) => BY_LABEL[block.type.toUpperCase()] === 'certificate');
+			const first = blocks.find(
+				(block) => !blockKeyKind(block) && kindOfLabel(block.type) === 'certificate'
+			);
 			try {
 				const bytes = base64ToBytes(
 					// `first` exists: a certificate block is what made `kind` a certificate.
@@ -163,7 +288,9 @@ export function detectArtefact(input: string): Detected | null {
 	try {
 		return detectBytes(base64ToBytes(text));
 	} catch {
-		return null;
+		// Not base64 either, but a key marker the block grammar did not take is
+		// still a key.
+		return detectPrivateKey(text);
 	}
 }
 
@@ -177,33 +304,31 @@ export function detectArtefact(input: string): Detected | null {
  * certificate was pasted under it.
  */
 export function detectPrivateKey(input: string): Detected | null {
-	for (const block of splitBlocks(input)) {
-		const kind = BY_LABEL[block.type.toUpperCase()];
-		if (kind === 'private-key' || kind === 'encrypted-private-key') {
-			return { kind, ...BY_KIND[kind] };
+	const marker = KEY_MARKER.exec(input);
+	const blocks = splitBlocks(input);
+	let key: KeyKind | null = marker ? markerKind(marker[1]) : null;
+	for (const block of blocks) key ??= blockKeyKind(block);
+	if (!key && !blocks.length) {
+		try {
+			key = bytesKeyKind(base64ToBytes(input));
+		} catch {
+			/* neither armour nor base64: nothing to cover */
 		}
 	}
-	return null;
+	return key ? { kind: key, ...BY_KIND[key] } : null;
 }
 
 /**
- * Remove complete private-key blocks before handing an artefact to another
- * tool. A server bundle can still carry its certificate or CSR, but the key
- * never follows it to a generic decoder or converter.
+ * Remove private-key blocks before handing an artefact to another tool,
+ * whatever their label claims. A server bundle can still carry its certificate
+ * or CSR, but the key never follows it to a generic decoder or converter. Only
+ * complete blocks are kept, so a key the block grammar does not take (a
+ * lowercase label, a BEGIN with no END) stays behind with the loose text.
  */
 export function stripPrivateKeyBlocks(input: string): string {
-	const blocks = splitBlocks(input);
-	const hasPrivateKey = blocks.some((block) => {
-		const kind = BY_LABEL[block.type.toUpperCase()];
-		return kind === 'private-key' || kind === 'encrypted-private-key';
-	});
-	if (!hasPrivateKey) return input;
-
-	return blocks
-		.filter((block) => {
-			const kind = BY_LABEL[block.type.toUpperCase()];
-			return kind !== 'private-key' && kind !== 'encrypted-private-key';
-		})
+	if (!detectPrivateKey(input)) return input;
+	return splitBlocks(input)
+		.filter((block) => !blockKeyKind(block))
 		.map((block) => block.pem)
 		.join('\n');
 }

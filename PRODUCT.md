@@ -56,7 +56,8 @@ competitor cannot copy this truthfully, because their product is the upload.
 ## Capabilities and Constraints
 
 **Capabilities**, eleven tools, all shipped: certificate decoder, CSR decoder,
-chain decoder (ordered, with issuer↔subject verification), fingerprints
+chain decoder (ordered; each link checked for signature, CA flag, key usage,
+name chaining, path length and dates, without a trust store), fingerprints
 (SHA-1/256/512), CRL decoder, PKCS#7 decoder, PKCS#12 decoder (password
 protected), ASN.1 viewer, format conversion (PEM ↔ DER ↔ PKCS#7), self-signed
 certificate generation (RSA / EC / Ed25519), and issuance from an existing CA

@@ -6,18 +6,17 @@
 	 * page: after the reader had already committed their artefact, and asserting
 	 * something they had no way to check. It now sits in the box that receives
 	 * the artefact, and it opens onto three things a reader can verify in well
-	 * under a minute: the policy this page was served with, read back from the
-	 * page itself; the number of requests able to carry data out since they
-	 * pasted; and a live attempt that the browser refuses in front of them.
+	 * under a minute: the page's meta policy, read back from its own markup; the
+	 * number of fetch, XHR and beacon requests since they pasted; and a live
+	 * attempt, called refused only when the browser reports the violation.
 	 */
 	import Icon from './Icon.svelte';
-	import { connectSrc, network } from '#lib/network.svelte.js';
+	import { attemptSend, connectSrc, network, type Attempt } from '#lib/network.svelte.js';
 
 	let open = $state(false);
 	let directive = $state('');
 	let testing = $state(false);
-	let verdict = $state<'' | 'blocked' | 'allowed'>('');
-	let reported = $state('');
+	let attempt = $state<Attempt | null>(null);
 
 	const panelId = $props.id();
 
@@ -26,30 +25,13 @@
 		directive = connectSrc();
 	});
 
-	/**
-	 * Asks the browser to make the one kind of request that could carry an
-	 * artefact away, and reports what happens. The target is this page's own
-	 * URL, so a deployment that somehow failed to enforce the policy fetches
-	 * the document it already served, with no payload and no third party.
-	 */
 	async function testPolicy() {
 		testing = true;
-		verdict = '';
-		reported = '';
-		const onViolation = (event: SecurityPolicyViolationEvent) => {
-			reported = event.effectiveDirective || event.violatedDirective;
-		};
-		document.addEventListener('securitypolicyviolation', onViolation);
+		attempt = null;
 		try {
-			await fetch(location.href, { method: 'HEAD', cache: 'no-store' });
-			verdict = 'allowed';
-		} catch {
-			verdict = 'blocked';
+			attempt = await attemptSend();
 		} finally {
 			testing = false;
-			// The violation event lands on the same task as the rejection; give it
-			// one turn before we stop listening for it.
-			setTimeout(() => document.removeEventListener('securitypolicyviolation', onViolation), 0);
 		}
 	}
 </script>
@@ -77,16 +59,16 @@
 		class="space-y-3 border-b border-dashed border-slate-300 px-4 py-3 dark:border-slate-700"
 	>
 		{#if directive}
-			<p class="text-sm text-ink-2">
-				This page was served with a policy the browser enforces on it, whatever its code asks for.
-				Read here from the page itself:
-			</p>
+			<p class="text-sm text-ink-2">This page's meta policy, read here from its own markup:</p>
 			<!-- Du code : bloc terminal de la charte, sombre même en page claire. -->
 			<pre class="ykterm ykterm__body">{directive}</pre>
 			<p class="text-sm text-ink-2">
-				<code class="font-mono text-xs">connect-src</code> governs every fetch, XHR, WebSocket and
-				beacon. At <code class="font-mono text-xs">'none'</code>, there is nowhere for an artefact
-				to go.
+				<code class="font-mono text-xs">connect-src</code> governs the requests a script opens
+				itself: fetch, XHR, WebSocket, EventSource and beacon. At
+				<code class="font-mono text-xs">'none'</code>, the browser refuses all of them. Links,
+				images and navigation fall under other rules; what keeps an artefact out of those is this
+				page's own source, open for review: no link, image or navigation it makes carries what you
+				paste to a server.
 			</p>
 		{:else}
 			<p class="text-sm text-ink-2">
@@ -100,9 +82,9 @@
 		<p class="text-sm text-ink-2">
 			{#if network.marked}
 				<strong class="font-semibold text-ink">{network.count}</strong>
-				{network.count === 1 ? 'request' : 'requests'} able to carry data out since you pasted.
+				fetch, XHR or beacon {network.count === 1 ? 'request' : 'requests'} since you pasted.
 			{:else}
-				Paste an artefact and this counts what left with it.
+				Paste an artefact and this counts the fetch, XHR and beacon requests made after it.
 			{/if}
 		</p>
 
@@ -124,13 +106,19 @@
 				<Icon name={testing ? 'clock' : 'globe'} size={14} />
 				{testing ? 'Trying…' : 'Try to send something'}
 			</button>
-			{#if verdict}
+			{#if attempt}
 				<p
 					role="status"
-					class="text-xs {verdict === 'blocked' ? 'text-ink-2' : 'text-[color:var(--yk-accent)]'}"
+					class="text-xs {attempt.outcome === 'allowed'
+						? 'text-[color:var(--yk-accent)]'
+						: 'text-ink-2'}"
 				>
-					{#if verdict === 'blocked'}
-						Refused by the browser{reported ? `, on ${reported}` : ''}. Nothing left the page.
+					{#if attempt.outcome === 'refused'}
+						Refused by the browser{attempt.directive ? `, on ${attempt.directive}` : ''}. The
+						request never left the page.
+					{:else if attempt.outcome === 'failed'}
+						The request failed, reason unknown (offline?). The browser reported no policy violation,
+						so this proves nothing either way.
 					{:else}
 						The request went through: this deployment is not enforcing the policy.
 					{/if}

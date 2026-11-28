@@ -48,7 +48,7 @@ export const tools: Tool[] = [
 		slug: 'decode-chain',
 		name: 'Chain decoder',
 		description:
-			'Split a concatenated PEM bundle into an ordered chain and verify every issuer-to-subject link.',
+			'Split a concatenated PEM bundle into an ordered chain and check every link: signature, CA flag, key usage, names, path length and dates (no trust store).',
 		icon: 'link',
 		category: 'decode',
 		status: 'ready'

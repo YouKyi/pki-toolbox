@@ -1,15 +1,19 @@
 import { describe, it, expect } from 'vitest';
-import { generateSelfSigned } from '#lib/pki/generate.js';
-import { importCa, issueCertificate } from '#lib/pki/sign.js';
+import { generateSelfSigned, assertNoControlChars } from '#lib/pki/generate.js';
+import { importCa, issueCertificate, type IssueOptions } from '#lib/pki/sign.js';
 import {
 	X509Certificate,
+	X509CertificateGenerator,
+	BasicConstraintsExtension,
+	Pkcs10CertificateRequestGenerator,
 	Pkcs10CertificateRequest,
 	AuthorityKeyIdentifierExtension,
 	SubjectKeyIdentifierExtension,
 	KeyUsagesExtension,
-	KeyUsageFlags
+	KeyUsageFlags,
+	SubjectAlternativeNameExtension
 } from '@peculiar/x509';
-import { decodeCertificate } from '#lib/pki/parse.js';
+import { decodeCertificate, decodeCsr } from '#lib/pki/parse.js';
 import { derToPem } from '#lib/pki/pem.js';
 import { TEST_CSR } from '../fixtures/certs';
 
@@ -313,5 +317,262 @@ describe('issueCertificate (CSR)', () => {
 				subject: { kind: 'csr', csrPem: 'not a csr' }
 			})
 		).rejects.toThrowError(/PKCS#10/i);
+	});
+});
+
+const DAY = 86_400_000;
+
+/** A self-signed P-256 CA with a chosen pathLenConstraint and validity window. */
+async function makeCustomCa(
+	pathLength?: number,
+	notBefore = new Date(Date.now() - DAY),
+	days = 365
+) {
+	const alg = { name: 'ECDSA', namedCurve: 'P-256', hash: 'SHA-256' };
+	const keys = (await crypto.subtle.generateKey(alg, true, ['sign', 'verify'])) as CryptoKeyPair;
+	const cert = await X509CertificateGenerator.createSelfSigned({
+		serialNumber: '01',
+		name: 'CN=custom.sign.test CA',
+		keys,
+		signingAlgorithm: alg,
+		notBefore,
+		notAfter: new Date(notBefore.getTime() + days * DAY),
+		extensions: [new BasicConstraintsExtension(true, pathLength, true)]
+	});
+	const pkcs8 = new Uint8Array(await crypto.subtle.exportKey('pkcs8', keys.privateKey));
+	return importCa(cert.toString('pem'), derToPem(pkcs8, 'PRIVATE KEY'));
+}
+
+const RSA_1024: RsaHashedKeyGenParams = {
+	name: 'RSASSA-PKCS1-v1_5',
+	modulusLength: 1024,
+	publicExponent: new Uint8Array([1, 0, 1]),
+	hash: 'SHA-256'
+};
+
+/** A correctly signed CSR with any CN and dNSNames, to reach hostile names. */
+async function makeCsr(
+	cn: string,
+	dnsNames: string[],
+	alg: RsaHashedKeyGenParams | EcKeyGenParams = { name: 'ECDSA', namedCurve: 'P-256' }
+) {
+	const signingAlgorithm = { ...alg, hash: 'SHA-256' };
+	const keys = (await crypto.subtle.generateKey(signingAlgorithm, true, [
+		'sign',
+		'verify'
+	])) as CryptoKeyPair;
+	const csr = await Pkcs10CertificateRequestGenerator.create({
+		name: [{ CN: [cn] }],
+		keys,
+		signingAlgorithm,
+		extensions: dnsNames.length
+			? [
+					new SubjectAlternativeNameExtension(
+						dnsNames.map((value) => ({ type: 'dns' as const, value }))
+					)
+				]
+			: []
+	});
+	return csr.toString('pem');
+}
+
+const leafOptions: Omit<IssueOptions, 'subject'> = {
+	commonName: 'leaf.sign.test',
+	validityDays: 30,
+	sans: [],
+	isCa: false
+};
+const generated = { kind: 'generate', keyAlgorithm: 'ec-p256' } as const;
+
+describe('names from a CSR (sign-csr-san-form-state-newline-mismatch)', () => {
+	for (const [label, ch] of [
+		['LF', '\n'],
+		['CR', '\r'],
+		['NUL', '\u0000']
+	]) {
+		it(`refuses a ${label} in a CSR CN and dNSName, before and at issuance`, async () => {
+			const csrPem = await makeCsr(`good.example${ch}victim.example`, [
+				`svc.corp.example${ch}.attacker.example`
+			]);
+			const csr = await decodeCsr(csrPem);
+			const cn = csr.subjectParts.find((p) => p.key === 'CN')!.value;
+			const dns = csr.subjectAltNames[0].value;
+			// The decoder keeps the character: the page check is what stops it.
+			expect(cn).toContain(ch);
+			expect(dns).toContain(ch);
+			expect(() => assertNoControlChars('CSR Common Name (CN)', cn)).toThrowError(
+				/CSR Common Name \(CN\) contains a control character/
+			);
+			expect(() => assertNoControlChars('CSR DNS Subject Alternative Name', dns)).toThrowError(
+				/control character/
+			);
+
+			const ca = await makeCustomCa();
+			const subject = { kind: 'csr', csrPem } as const;
+			await expect(
+				issueCertificate(ca, { ...leafOptions, commonName: cn, subject })
+			).rejects.toThrowError(/Common Name \(CN\) contains a control character/);
+			await expect(
+				issueCertificate(ca, { ...leafOptions, sans: [dns], subject })
+			).rejects.toThrowError(/is not a valid DNS name/);
+		});
+	}
+
+	it('refuses DEL, C1 and line separators in subject fields', () => {
+		for (const ch of ['\u007f', '\u0085', ' ', ' ']) {
+			expect(() => assertNoControlChars('Organization (O)', `Acme${ch}`)).toThrow();
+		}
+		expect(() => assertNoControlChars('Organization (O)', 'Acme, Inc.')).not.toThrow();
+	});
+
+	it('refuses a control character in O and C at issuance', async () => {
+		const ca = await makeCustomCa();
+		await expect(
+			issueCertificate(ca, { ...leafOptions, organization: 'Ac\nme', subject: generated })
+		).rejects.toThrowError(/Organization \(O\)/);
+		await expect(
+			issueCertificate(ca, { ...leafOptions, country: 'F\u0000', subject: generated })
+		).rejects.toThrowError(/Country \(C\)/);
+	});
+
+	it('refuses a comma inside a dNSName', async () => {
+		const ca = await makeCustomCa();
+		await expect(
+			issueCertificate(ca, { ...leafOptions, sans: ['a.example,b.example'], subject: generated })
+		).rejects.toThrowError(/is not a valid DNS name/);
+	});
+
+	it('accepts a leading wildcard and plain hostnames, and refuses other wildcard forms', async () => {
+		const ca = await makeCustomCa();
+		const long = `${'a'.repeat(63)}.example`;
+		const issued = await issueCertificate(ca, {
+			...leafOptions,
+			sans: [' *.example.com ', 'localhost', 'a-1.example', '', '10.0.0.1', long],
+			subject: generated
+		});
+		const names = (await decodeCertificate(issued.certificatePem)).subjectAltNames.map(
+			(s) => s.value
+		);
+		expect(names).toEqual(['*.example.com', 'localhost', 'a-1.example', '10.0.0.1', long]);
+
+		for (const bad of [
+			'*',
+			'*.*.example.com',
+			'foo.*.example.com',
+			'*foo.example.com',
+			'example.com.',
+			'-a.example',
+			'a-.example',
+			'a_b.example',
+			'a..example',
+			`${'a'.repeat(64)}.example`,
+			`${'abcdefghi.'.repeat(25)}example`
+		]) {
+			await expect(
+				issueCertificate(ca, { ...leafOptions, sans: [bad], subject: generated })
+			).rejects.toThrowError(/is not a valid DNS name/);
+		}
+	});
+
+	it('validates the SANs and subject of a self-signed certificate too', async () => {
+		const base = { keyAlgorithm: 'ec-p256' as const, validityDays: 1, isCa: false };
+		await expect(
+			generateSelfSigned({ ...base, commonName: 'ok.example', sans: ['svc\n.attacker.example'] })
+		).rejects.toThrowError(/is not a valid DNS name/);
+		await expect(
+			generateSelfSigned({ ...base, commonName: 'a\nb', sans: [] })
+		).rejects.toThrowError(/control character/);
+	});
+});
+
+describe('validity days', () => {
+	for (const days of [0, -5, NaN, null, 7301, 1.5, Infinity]) {
+		it(`refuses ${days} days at issuance and for a self-signed certificate`, async () => {
+			const ca = await makeCustomCa();
+			const validityDays = days as number;
+			await expect(
+				issueCertificate(ca, { ...leafOptions, validityDays, subject: generated })
+			).rejects.toThrowError('The validity must be a whole number of days between 1 and 7300.');
+			await expect(
+				generateSelfSigned({
+					commonName: 'x.example',
+					keyAlgorithm: 'ec-p256',
+					validityDays,
+					sans: [],
+					isCa: false
+				})
+			).rejects.toThrowError(/between 1 and 7300/);
+		});
+	}
+
+	it('accepts the bounds', async () => {
+		const ca = await makeCustomCa();
+		for (const validityDays of [1, 7300]) {
+			await expect(
+				issueCertificate(ca, { ...leafOptions, validityDays, subject: generated })
+			).resolves.toBeTruthy();
+		}
+	});
+});
+
+describe('CA validity at import', () => {
+	it('warns about an expired CA', async () => {
+		const ca = await makeCustomCa(undefined, new Date(Date.now() - 400 * DAY), 365);
+		expect(ca.warnings).toHaveLength(1);
+		expect(ca.warnings[0]).toMatch(/This CA certificate expired on \d{4}-\d{2}-\d{2}/);
+	});
+
+	it('warns about a CA that is not yet valid', async () => {
+		const ca = await makeCustomCa(undefined, new Date(Date.now() + 10 * DAY), 365);
+		expect(ca.warnings).toHaveLength(1);
+		expect(ca.warnings[0]).toMatch(/This CA certificate is not valid before/);
+	});
+});
+
+describe('CA path length', () => {
+	it('refuses an intermediate CA under a pathLen 0 CA, but still issues leaves', async () => {
+		const ca = await makeCustomCa(0);
+		await expect(
+			issueCertificate(ca, { ...leafOptions, isCa: true, subject: generated })
+		).rejects.toThrowError(/path length constraint of 0/);
+		await expect(
+			issueCertificate(ca, { ...leafOptions, subject: generated })
+		).resolves.toBeTruthy();
+	});
+
+	it('gives a sub-CA one level less than its issuer', async () => {
+		const ca = await makeCustomCa(2);
+		const issued = await issueCertificate(ca, { ...leafOptions, isCa: true, subject: generated });
+		const bc = new X509Certificate(issued.certificatePem).getExtension(BasicConstraintsExtension);
+		expect(bc?.ca).toBe(true);
+		expect(bc?.pathLength).toBe(1);
+	});
+
+	it('adds no constraint under an unconstrained CA', async () => {
+		const ca = await makeCustomCa();
+		const issued = await issueCertificate(ca, { ...leafOptions, isCa: true, subject: generated });
+		const bc = new X509Certificate(issued.certificatePem).getExtension(BasicConstraintsExtension);
+		expect(bc?.pathLength).toBeUndefined();
+	});
+});
+
+describe('CSR key policy', () => {
+	it('refuses an RSA-1024 CSR', async () => {
+		const ca = await makeCustomCa();
+		const csrPem = await makeCsr('weak.example', [], RSA_1024);
+		await expect(
+			issueCertificate(ca, { ...leafOptions, subject: { kind: 'csr', csrPem } })
+		).rejects.toThrowError(/1024-bit RSA key; refusing to certify RSA keys under 2048 bits/);
+	});
+
+	it('accepts an RSA-2048 CSR', async () => {
+		const ca = await makeCustomCa();
+		const csrPem = await makeCsr('ok.example', ['ok.example'], {
+			...RSA_1024,
+			modulusLength: 2048
+		});
+		await expect(
+			issueCertificate(ca, { ...leafOptions, subject: { kind: 'csr', csrPem } })
+		).resolves.toBeTruthy();
 	});
 });

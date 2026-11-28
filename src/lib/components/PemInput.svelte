@@ -186,9 +186,12 @@
 				fileError = 'The file is empty.';
 				return;
 			}
-			// 0x2D = '-' → already PEM text; otherwise treat as raw DER.
-			if (bytes[0] === 0x2d) {
-				value = new TextDecoder().decode(bytes);
+			// A PEM marker anywhere means text: a byte-order mark, a blank first
+			// line or the "Bag Attributes" header openssl writes all come before the
+			// dashes, and wrapping that text as DER hid the key it held from the veil.
+			const text = new TextDecoder().decode(bytes);
+			if (/-----BEGIN /i.test(text)) {
+				value = text;
 				return;
 			}
 			// A keystore armoured as a certificate is a lie the ASN.1 parser then
@@ -197,6 +200,13 @@
 			const detected = detectBytes(bytes);
 			if (detected?.kind === 'pkcs12' && derLabel !== 'PKCS12') {
 				mismatch = { detected, artefact: bytesToBase64(bytes) };
+				return;
+			}
+			// A raw key keeps a key's armour, so the veil and the refusals see it
+			// for what it is rather than as the certificate this tool expected.
+			if (detected?.kind === 'private-key' || detected?.kind === 'encrypted-private-key') {
+				const keyLabel = detected.kind === 'private-key' ? 'PRIVATE KEY' : 'ENCRYPTED PRIVATE KEY';
+				value = derToPem(bytes, derLabel.includes('PRIVATE KEY') ? derLabel : keyLabel);
 				return;
 			}
 			value = derToPem(bytes, derLabel);

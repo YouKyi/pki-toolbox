@@ -8,11 +8,19 @@
  * sync. So the handoff lives in a module variable, survives exactly one
  * client-side navigation, and dies with the tab.
  */
+import { stripPrivateKeyBlocks } from './pki/detect';
+
 let pending: string | null = null;
 
-/** Hands an artefact to the next tool. Call right before navigating. */
+/**
+ * Hands an artefact to the next tool. Call right before navigating.
+ *
+ * Private keys are stripped here, the one place every handoff goes through:
+ * no tool that receives a handoff reads a key, and the signing page, which
+ * does, only takes the one typed into it.
+ */
 export function carry(artefact: string): void {
-	pending = artefact;
+	pending = stripPrivateKeyBlocks(artefact);
 }
 
 /** Takes what was carried, once. Returns an empty string when nothing was. */

@@ -114,7 +114,7 @@ test('S5 decode CSR example', async ({ page }) => {
 // ---------------------------------------------------------------------------
 // S6: Chain decoder via "Load an example" (TEST_CHAIN: leaf+intermediate+root)
 // ---------------------------------------------------------------------------
-test('S6 decode chain example (ordered, verified)', async ({ page }) => {
+test('S6 decode chain example (ordered, consistent)', async ({ page }) => {
 	await page.goto('/decode-chain');
 	await page.getByRole('button', { name: 'Load an example' }).click();
 	await page.getByRole('button', { name: 'Decode the chain' }).click();
@@ -126,8 +126,8 @@ test('S6 decode chain example (ordered, verified)', async ({ page }) => {
 	await expect(result.getByText(/Chain of/)).toBeVisible();
 	await expect(
 		result
-			.getByText('Verified', { exact: true })
-			.or(result.getByText('Incomplete', { exact: true }))
+			.getByText('Consistent', { exact: true })
+			.or(result.getByText('Problems found', { exact: true }))
 	).toBeVisible();
 
 	// The three roles are rendered, one CertCard each (badge labels, exact).
@@ -285,9 +285,10 @@ test('S11 the no-network claim carries its proof', async ({ page }) => {
 	// the directive.
 	await expect(page.getByText("connect-src 'none'")).toBeVisible();
 
-	// The live attempt is refused by the browser itself, and says so.
+	// The live attempt is refused by the browser itself, and says so only
+	// because the browser reported the violation for that very request.
 	await page.getByRole('button', { name: 'Try to send something' }).click();
-	await expect(page.getByText(/Refused by the browser/)).toBeVisible();
+	await expect(page.getByText(/Refused by the browser, on connect-src/)).toBeVisible();
 
 	await page.getByRole('button', { name: 'Load an example' }).click();
 	await page.getByRole('button', { name: 'Decode' }).click();
@@ -296,7 +297,7 @@ test('S11 the no-network claim carries its proof', async ({ page }) => {
 	// the recap brings back the input and the count that covers the decode.
 	await page.getByRole('button', { name: 'Edit input' }).click();
 	await page.getByRole('button', { name: /^Verify/ }).click();
-	await expect(page.getByText('0 requests able to carry data out since you pasted.')).toBeVisible();
+	await expect(page.getByText('0 fetch, XHR or beacon requests since you pasted.')).toBeVisible();
 
 	expect(external).toEqual([]);
 });
@@ -410,6 +411,12 @@ test('S13 a private key names itself the moment it lands', async ({ page }) => {
 	await expect(page.getByText('A private key is in this box.')).toBeVisible();
 	await page.getByRole('button', { name: 'Decode' }).click();
 	await expect(region(page).getByRole('heading', { name: 'ISRG Root X1', level: 2 })).toBeVisible();
+	// The key is the normal companion of a server bundle: a neutral line, not
+	// the warning kept for blocks the tool could not place.
+	await expect(
+		region(page).getByText('This paste also carries a private key, which this tool does not read.')
+	).toBeVisible();
+	await expect(region(page).getByText('Part of this paste was not read')).toHaveCount(0);
 
 	// The certificate may move to a generic tool, but the adjacent key may not.
 	await region(page).getByRole('button', { name: 'Format conversion' }).click();

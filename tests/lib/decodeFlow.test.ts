@@ -71,4 +71,38 @@ describe('DecodeFlow', () => {
 		expect(flow.failureLabel).toBe('Parsing failed');
 		expect(flow.status).toBe('Parsing failed: boom');
 	});
+
+	it('stops claiming success when the result fails to render, until the next decode', async () => {
+		const flow = createDecodeFlow({
+			run: (s) => s,
+			summary: (s) => `${s} summary`,
+			announce: (s) => `Decoded ${s}`
+		});
+		flow.input = 'x';
+		await flow.decode();
+		expect(flow.collapsed).toBe(true);
+
+		flow.renderFailed(new Error('each_key_duplicate'));
+		expect(flow.renderError).toBe('each_key_duplicate');
+		expect(flow.collapsed).toBe(false);
+		expect(flow.summary).toBe('');
+		expect(flow.status).toBe('The result could not be displayed: each_key_duplicate');
+
+		await flow.decode();
+		expect(flow.renderError).toBe('');
+		expect(flow.status).toBe('Decoded x');
+	});
+
+	it('reads the message of a framework error object, or stringifies anything else', () => {
+		const flow = createDecodeFlow({ run: (s) => s });
+		// SvelteKit hands a boundary its App.Error shape, not the original Error.
+		flow.renderFailed({ status: 500, message: 'Internal Error' });
+		expect(flow.renderError).toBe('Internal Error');
+		flow.renderFailed('boom');
+		expect(flow.renderError).toBe('boom');
+		flow.renderFailed(null);
+		expect(flow.renderError).toBe('null');
+		flow.renderFailed({ message: 42 });
+		expect(flow.renderError).toBe('[object Object]');
+	});
 });

@@ -97,9 +97,57 @@ export function randomSerial(crypto: Crypto): string {
 	return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/** C0, DEL, C1 and the Unicode line/paragraph separators. */
+// eslint-disable-next-line no-control-regex -- matching control characters is the point
+const CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/;
+
+/**
+ * Refuse a name carrying a control character. A single-line input cannot show
+ * a line feed, so such a value would be issued as something the operator
+ * never saw.
+ */
+export function assertNoControlChars(field: string, value: string): void {
+	if (CONTROL_CHARS.test(value)) {
+		throw new Error(
+			`The ${field} contains a control character (${JSON.stringify(value)}), which is not allowed.`
+		);
+	}
+}
+
+const LDH_LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/i;
+
+/**
+ * Trim the DNS SANs, drop empty ones and refuse any that is not a hostname:
+ * LDH labels of 1 to 63 characters, 253 characters in all, and an optional
+ * single leading `*` wildcard label (RFC 1123, RFC 6125 6.4.3).
+ */
+export function normalizeDnsSans(sans: string[]): string[] {
+	const names = sans.map((v) => v.trim()).filter(Boolean);
+	for (const name of names) {
+		const labels = name.split('.');
+		if (labels[0] === '*' && labels.length > 1) labels.shift();
+		if (name.length > 253 || !labels.every((l) => LDH_LABEL.test(l))) {
+			throw new Error(
+				`${JSON.stringify(name)} is not a valid DNS name for a Subject Alternative Name (letters, digits and hyphens, dot-separated, an optional leading "*." wildcard).`
+			);
+		}
+	}
+	return names;
+}
+
+/** The validity bounds of the form, enforced here too: 0 or NaN would issue notAfter <= notBefore. */
+export function assertValidityDays(days: number): void {
+	if (!Number.isInteger(days) || days < 1 || days > 7300) {
+		throw new Error('The validity must be a whole number of days between 1 and 7300.');
+	}
+}
+
 export function buildName(
 	opts: Pick<GenerateOptions, 'commonName' | 'organization' | 'country'>
 ): JsonName {
+	assertNoControlChars('Common Name (CN)', opts.commonName);
+	assertNoControlChars('Organization (O)', opts.organization ?? '');
+	assertNoControlChars('Country (C)', opts.country ?? '');
 	const name: JsonName = [{ CN: [opts.commonName] }];
 	if (opts.organization?.trim()) name.push({ O: [opts.organization.trim()] });
 	if (opts.country?.trim()) name.push({ C: [opts.country.trim().toUpperCase()] });
@@ -112,6 +160,9 @@ export function buildName(
  */
 export async function generateSelfSigned(opts: GenerateOptions): Promise<GeneratedCertificate> {
 	if (!opts.commonName.trim()) throw new Error('The Common Name (CN) is required.');
+	assertValidityDays(opts.validityDays);
+	const name = buildName(opts);
+	const sans = normalizeDnsSans(opts.sans);
 
 	const crypto = webCrypto();
 	cryptoProvider.set(crypto);
@@ -148,7 +199,6 @@ export async function generateSelfSigned(opts: GenerateOptions): Promise<Generat
 			new ExtendedKeyUsageExtension(['1.3.6.1.5.5.7.3.1', '1.3.6.1.5.5.7.3.2'], false)
 		);
 	}
-	const sans = opts.sans.map((v) => v.trim()).filter(Boolean);
 	if (sans.length) {
 		extensions.push(
 			new SubjectAlternativeNameExtension(sans.map((value) => ({ type: 'dns' as const, value })))
@@ -157,7 +207,7 @@ export async function generateSelfSigned(opts: GenerateOptions): Promise<Generat
 
 	const cert = await X509CertificateGenerator.createSelfSigned({
 		serialNumber: randomSerial(crypto),
-		name: buildName(opts),
+		name,
 		notBefore,
 		notAfter,
 		signingAlgorithm: spec.sign,

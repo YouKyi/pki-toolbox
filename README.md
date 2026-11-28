@@ -21,7 +21,7 @@ trust: see [Checkable privacy](#checkable-privacy) below.
 | ----------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------ |
 | Certificate decoder     | Decoding   | Every field of an X.509 certificate: subject, issuer, validity, SANs, key usage, fingerprints                      |
 | CSR decoder             | Decoding   | Subject, public key, signature algorithm and requested extensions of a PKCS#10 request                             |
-| Chain decoder           | Decoding   | Splits a concatenated PEM bundle into an ordered chain and verifies every issuer-to-subject link                   |
+| Chain decoder           | Decoding   | Orders a PEM bundle, checks each link: signature, CA flag, key usage, names, path length, dates (no trust store)   |
 | CRL decoder             | Decoding   | Revoked entries, dates and revocation reasons                                                                      |
 | PKCS#7 decoder          | Decoding   | Every certificate carried by a PKCS#7 / CMS bundle                                                                 |
 | PKCS#12 decoder         | Decoding   | Opens password-protected `.p12` / `.pfx` files                                                                     |
@@ -66,14 +66,28 @@ The claim "it never leaves your browser" is verifiable from inside the page:
 ## Run it
 
 Always run a pinned, immutable release tag (`vX.Y.Z`), never `latest`: a moving
-tag cannot be audited or rolled back. For the strongest guarantee, pin the
-image digest (`...@sha256:...`).
+tag cannot be audited or rolled back. Pick the current version from the
+[image tags](https://github.com/youkyi/pki-toolbox/pkgs/container/pki-toolbox)
+and, for the strongest guarantee, pin its digest as well
+(`...:vX.Y.Z@sha256:...`). Replace `vX.Y.Z` below with that release.
 
 ```sh
-docker run -p 8080:8080 ghcr.io/youkyi/pki-toolbox:v2.2.0
+docker run --read-only --tmpfs /tmp --cap-drop ALL \
+  --security-opt no-new-privileges -p 127.0.0.1:8080:8080 \
+  ghcr.io/youkyi/pki-toolbox:vX.Y.Z
 ```
 
 Then open <http://localhost:8080>.
+
+### TLS is yours to provide
+
+The container serves **plain HTTP** on port 8080. Run it behind a reverse proxy
+that terminates TLS (Traefik, Caddy, nginx, ...): the tools that generate or
+handle private keys rely on Web Crypto, which browsers expose only in a
+**secure context**, that is over HTTPS or on `localhost`. When the proxy runs
+on the same host, publish the port on loopback only (`127.0.0.1:8080:8080`, as
+above and in the shipped `docker-compose.yml`) so the plain HTTP port is never
+reachable from the network.
 
 ### Public images
 
@@ -85,33 +99,26 @@ Each release is published, under the same immutable `vX.Y.Z` tag, to:
 | Docker Hub                | `youkyi/pki-toolbox`         |
 
 ```sh
-docker pull ghcr.io/youkyi/pki-toolbox:v2.2.0   # or
-docker pull youkyi/pki-toolbox:v2.2.0
+docker pull ghcr.io/youkyi/pki-toolbox:vX.Y.Z   # or
+docker pull youkyi/pki-toolbox:vX.Y.Z
 ```
 
 ### Self-host with Docker Compose
 
-```yaml
-services:
-  pki-toolbox:
-    image: ghcr.io/youkyi/pki-toolbox:v2.2.0
-    ports:
-      - '8080:8080'
-    restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-    read_only: true
-```
+Use the repository's hardened
+[`docker-compose.yml`](./docker-compose.yml) (read-only root filesystem with
+the `/tmp` tmpfs nginx needs, dropped capabilities, `no-new-privileges`,
+memory and CPU limits, loopback-only port). It has no default version: set the
+release tag first, for example in an `.env` file next to it.
 
 ```sh
+echo 'PKI_TOOLBOX_TAG=vX.Y.Z' > .env   # or vX.Y.Z@sha256:...
 docker compose up -d
 ```
 
-The repository ships a fully hardened `docker-compose.yml` (read-only root
-filesystem, dropped capabilities, memory and CPU limits); use that file
-directly rather than this minimal example.
+Without `PKI_TOOLBOX_TAG`, `docker compose` stops with an error instead of
+running a stale release. Set `CI_REGISTRY_IMAGE=docker.io/youkyi/pki-toolbox`
+to pull from Docker Hub instead of GHCR.
 
 The image is built from `nginx:alpine-slim`, weighs about 25 MB, listens on the
 non-privileged port **8080** and runs as a **non-root** user.
@@ -258,7 +265,7 @@ job runs only when a file affecting the build changed, so a docs- or
 config-only push does not rebuild the image.
 
 Dependencies are kept up to date by [Renovate](https://docs.renovatebot.com/),
-which extends the shared `YouKyi-Infra/ci-infrastructure/renovate-config` preset
+which extends the shared `youkyi-hq/platform/ci/renovate-config` preset
 (see [`renovate.json`](./renovate.json)).
 
 ## License

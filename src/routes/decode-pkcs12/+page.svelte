@@ -9,6 +9,7 @@
 	import DecodeError from '#lib/components/DecodeError.svelte';
 	import CarryTo from '#lib/components/CarryTo.svelte';
 	import StatusLine from '#lib/components/StatusLine.svelte';
+	import ResultBoundary from '#lib/components/ResultBoundary.svelte';
 	import Badge from '#lib/components/Badge.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import VerdictBand from '#lib/components/VerdictBand.svelte';
@@ -77,65 +78,69 @@
 
 <div bind:this={flow.region} id="result" tabindex="-1" class="mt-6 space-y-4 outline-none">
 	<StatusLine message={flow.status} />
-	{#if flow.error}
-		<DecodeError
-			id={flow.errorId}
-			title={flow.failureLabel}
-			message={flow.error}
-			input={flow.input}
-			current={tool.slug}
-		/>
-	{/if}
-
-	{#if flow.result}
-		{@const store = flow.result}
-		<article
-			class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
-		>
-			{#snippet p12Badges()}
-				{#if store.integrityVerified}<Badge tone="valid">MAC verified</Badge>
-				{:else}<Badge tone="warn">No integrity MAC</Badge>{/if}
-			{/snippet}
-			<VerdictBand
-				icon="lock"
-				title="PKCS#12 keystore"
-				lead="Contains"
-				value={contents(store)}
-				meta={store.integrityVerified
-					? 'Password correct, MAC integrity verified'
-					: 'Content decrypted; this file carries no integrity MAC'}
-				badges={p12Badges}
+	<ResultBoundary {flow}>
+		{#if flow.error}
+			<DecodeError
+				id={flow.errorId}
+				title={flow.failureLabel}
+				message={flow.error}
+				input={flow.input}
+				current={tool.slug}
 			/>
-		</article>
-
-		{#if store.keys.length}
-			<div
-				class="rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
-			>
-				<h3 class="mb-2 text-xs font-semibold tracking-wide text-ink-3 uppercase">Private keys</h3>
-				<ul class="space-y-2">
-					{#each store.keys as key, i (i)}
-						<li class="flex flex-wrap items-center gap-2 text-sm">
-							<Icon name="lock" size={16} class="text-slate-500" />
-							<span class="font-medium text-slate-900 dark:text-slate-200">
-								{key.friendlyName ?? '(no name)'}
-							</span>
-							{#if key.algorithm}<Badge tone="info">{key.algorithm}</Badge>{/if}
-							{#if key.encrypted}<Badge tone="neutral">encrypted</Badge>{/if}
-						</li>
-					{/each}
-				</ul>
-				<p class="mt-2 text-xs text-ink-3">Private key material is never displayed.</p>
-			</div>
 		{/if}
 
-		{#each store.certificates as cert, i (i)}
-			<CertCard {cert} index={i} />
-		{/each}
-	{/if}
+		{#if flow.result}
+			{@const store = flow.result}
+			<article
+				class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+			>
+				{#snippet p12Badges()}
+					{#if store.integrityVerified}<Badge tone="valid">MAC verified</Badge>
+					{:else}<Badge tone="warn">No integrity MAC</Badge>{/if}
+				{/snippet}
+				<VerdictBand
+					icon="lock"
+					title="PKCS#12 keystore"
+					lead="Contains"
+					value={contents(store)}
+					meta={store.integrityVerified
+						? 'Password correct, MAC integrity verified'
+						: 'Content decrypted; this file carries no integrity MAC'}
+					badges={p12Badges}
+				/>
+			</article>
 
-	<!-- The answer first, then what else can be asked of the same artefact. -->
-	{#if flow.result}
-		<CarryTo artefact={flow.input} current={tool.slug} />
-	{/if}
+			{#if store.keys.length}
+				<div
+					class="rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+				>
+					<h3 class="mb-2 text-xs font-semibold tracking-wide text-ink-3 uppercase">
+						Private keys
+					</h3>
+					<ul class="space-y-2">
+						{#each store.keys as key, i (i)}
+							<li class="flex flex-wrap items-center gap-2 text-sm">
+								<Icon name="lock" size={16} class="text-slate-500" />
+								<span class="font-medium text-slate-900 dark:text-slate-200">
+									{key.friendlyName ?? '(no name)'}
+								</span>
+								{#if key.algorithm}<Badge tone="info">{key.algorithm}</Badge>{/if}
+								{#if key.encrypted}<Badge tone="neutral">encrypted</Badge>{/if}
+							</li>
+						{/each}
+					</ul>
+					<p class="mt-2 text-xs text-ink-3">Private key material is never displayed.</p>
+				</div>
+			{/if}
+
+			{#each store.certificates as cert, i (i)}
+				<CertCard {cert} index={i} />
+			{/each}
+		{/if}
+
+		<!-- The answer first, then what else can be asked of the same artefact. -->
+		{#if flow.result}
+			<CarryTo artefact={flow.input} current={tool.slug} />
+		{/if}
+	</ResultBoundary>
 </div>

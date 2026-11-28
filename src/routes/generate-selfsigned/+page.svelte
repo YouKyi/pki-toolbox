@@ -46,7 +46,7 @@
 				country,
 				keyAlgorithm,
 				validityDays,
-				sans: sansText.split(/[\n,]+/),
+				sans: sansText.split(','),
 				isCa
 			});
 			const cert = await decodeCertificate(generated.certificatePem);

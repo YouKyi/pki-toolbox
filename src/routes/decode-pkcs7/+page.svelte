@@ -10,6 +10,7 @@
 	import DecodeError from '#lib/components/DecodeError.svelte';
 	import CarryTo from '#lib/components/CarryTo.svelte';
 	import StatusLine from '#lib/components/StatusLine.svelte';
+	import ResultBoundary from '#lib/components/ResultBoundary.svelte';
 	import RowList from '#lib/components/RowList.svelte';
 	import VerdictBand from '#lib/components/VerdictBand.svelte';
 
@@ -46,59 +47,61 @@
 
 <div bind:this={flow.region} id="result" tabindex="-1" class="mt-6 space-y-4 outline-none">
 	<StatusLine message={flow.status} />
-	{#if flow.error}
-		<DecodeError
-			id={flow.errorId}
-			title={flow.failureLabel}
-			message={flow.error}
-			input={flow.input}
-			current={tool.slug}
-		/>
-	{/if}
-
-	{#if flow.result}
-		{@const bundle = flow.result}
-		<article
-			class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
-		>
-			<VerdictBand
-				icon="package"
-				title="PKCS#7 bundle"
-				lead="Carries"
-				value={carried(bundle)}
-				meta={`${bundle.signerCount} signer${bundle.signerCount === 1 ? '' : 's'}${
-					bundle.digestAlgorithms.length ? ` · ${bundle.digestAlgorithms.join(', ')}` : ''
-				}`}
+	<ResultBoundary {flow}>
+		{#if flow.error}
+			<DecodeError
+				id={flow.errorId}
+				title={flow.failureLabel}
+				message={flow.error}
+				input={flow.input}
+				current={tool.slug}
 			/>
-			<div class="px-5 py-4">
-				<RowList
-					rows={[
-						{ label: 'Type', value: 'PKCS#7 SignedData' },
-						{
-							label: 'Certificates included',
-							value: String(bundle.certificateCount)
-						},
-						{ label: 'Signers', value: String(bundle.signerCount) },
-						{
-							label: 'Hash algorithms',
-							value: bundle.digestAlgorithms.length ? bundle.digestAlgorithms.join(', ') : '-'
-						}
-					]}
-				/>
-			</div>
-		</article>
-
-		{#if bundle.certificates.length}
-			{#each bundle.certificates as cert, i (i)}
-				<CertCard {cert} index={i} />
-			{/each}
-		{:else}
-			<Alert variant="info">This PKCS#7 bundle contains no certificate.</Alert>
 		{/if}
-	{/if}
 
-	<!-- The answer first, then what else can be asked of the same artefact. -->
-	{#if flow.result}
-		<CarryTo artefact={flow.input} current={tool.slug} />
-	{/if}
+		{#if flow.result}
+			{@const bundle = flow.result}
+			<article
+				class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+			>
+				<VerdictBand
+					icon="package"
+					title="PKCS#7 bundle"
+					lead="Carries"
+					value={carried(bundle)}
+					meta={`${bundle.signerCount} signer${bundle.signerCount === 1 ? '' : 's'}${
+						bundle.digestAlgorithms.length ? ` · ${bundle.digestAlgorithms.join(', ')}` : ''
+					}`}
+				/>
+				<div class="px-5 py-4">
+					<RowList
+						rows={[
+							{ label: 'Type', value: 'PKCS#7 SignedData' },
+							{
+								label: 'Certificates included',
+								value: String(bundle.certificateCount)
+							},
+							{ label: 'Signers', value: String(bundle.signerCount) },
+							{
+								label: 'Hash algorithms',
+								value: bundle.digestAlgorithms.length ? bundle.digestAlgorithms.join(', ') : '-'
+							}
+						]}
+					/>
+				</div>
+			</article>
+
+			{#if bundle.certificates.length}
+				{#each bundle.certificates as cert, i (i)}
+					<CertCard {cert} index={i} />
+				{/each}
+			{:else}
+				<Alert variant="info">This PKCS#7 bundle contains no certificate.</Alert>
+			{/if}
+		{/if}
+
+		<!-- The answer first, then what else can be asked of the same artefact. -->
+		{#if flow.result}
+			<CarryTo artefact={flow.input} current={tool.slug} />
+		{/if}
+	</ResultBoundary>
 </div>

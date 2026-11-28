@@ -3,7 +3,7 @@
 	import type { Snippet } from 'svelte';
 	import type { DecodedCertificate } from '#lib/pki/parse.js';
 	import type { ChainRole } from '#lib/pki/chain.js';
-	import { formatDate, formatSerial, hexWithColons } from '#lib/pki/format.js';
+	import { formatDate, formatSerial, hexWithColons, isoDate } from '#lib/pki/format.js';
 	import { writeToClipboard } from '#lib/clipboard.js';
 	import Icon from './Icon.svelte';
 	import RowList, { type Row } from './RowList.svelte';
@@ -25,7 +25,8 @@
 	const VALIDITY: Record<DecodedCertificate['validity'], { tone: BadgeTone; label: string }> = {
 		valid: { tone: 'valid', label: 'Valid' },
 		expired: { tone: 'expired', label: 'Expired' },
-		'not-yet-valid': { tone: 'pending', label: 'Not yet valid' }
+		'not-yet-valid': { tone: 'pending', label: 'Not yet valid' },
+		invalid: { tone: 'expired', label: 'Invalid dates' }
 	};
 
 	const commonName = $derived(
@@ -37,7 +38,7 @@
 	);
 
 	/** Days read as a count, not as a wall of digits: 3214 → "3,214". */
-	const days = $derived(new Intl.NumberFormat('en').format(Math.abs(cert.daysUntilExpiry)));
+	const days = $derived(new Intl.NumberFormat('en').format(Math.abs(cert.daysUntilExpiry ?? 0)));
 
 	/**
 	 * The verdict line answers the question that brought the user here, and it
@@ -45,11 +46,17 @@
 	 * plans against. The relative form trails as context, not as the answer.
 	 */
 	const verdict = $derived(
-		cert.validity === 'valid'
-			? { lead: 'Expires', date: formatDate(cert.notAfter), note: `in ${days} days` }
-			: cert.validity === 'expired'
-				? { lead: 'Expired', date: formatDate(cert.notAfter), note: `${days} days ago` }
-				: { lead: 'Starts', date: formatDate(cert.notBefore), note: 'not valid yet' }
+		cert.validity === 'invalid'
+			? {
+					lead: 'Validity',
+					date: 'Unreadable',
+					note: 'a validity date does not decode, so no verdict holds'
+				}
+			: cert.validity === 'valid'
+				? { lead: 'Expires', date: formatDate(cert.notAfter), note: `in ${days} days` }
+				: cert.validity === 'expired'
+					? { lead: 'Expired', date: formatDate(cert.notAfter), note: `${days} days ago` }
+					: { lead: 'Starts', date: formatDate(cert.notBefore), note: 'not valid yet' }
 	);
 
 	const coverage = $derived(
@@ -125,7 +132,9 @@
 
 {#snippet chips(items: string[], tone: BadgeTone)}
 	<div class="flex flex-wrap gap-1.5">
-		{#each items as item (item)}
+		<!-- Keyed by position: a real certificate may repeat a SAN or an EKU, and a
+		     duplicate key aborts the render of the whole card. -->
+		{#each items as item, i (i)}
 			<Badge {tone}>{item}</Badge>
 		{/each}
 	</div>
@@ -153,7 +162,7 @@
 		{index}
 		lead={verdict.lead}
 		value={verdict.date}
-		datetime={cert.notAfter.toISOString()}
+		datetime={isoDate(cert.notAfter)}
 		note={verdict.note}
 		meta={provenance}
 		badges={certBadges}
