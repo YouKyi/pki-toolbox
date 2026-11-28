@@ -9,7 +9,7 @@
 // @peculiar/x509 v2 requires a Reflect metadata polyfill on the consumer side.
 import '@abraham/reflection';
 import { X509Certificate, cryptoProvider } from '@peculiar/x509';
-import { splitBlocks, assertInputSize } from './pem';
+import { splitBlocks, assertInputSize, pemToX509Der } from './pem';
 import { decodeCertificate, type DecodedCertificate } from './parse';
 
 export type ChainRole = 'leaf' | 'intermediate' | 'root';
@@ -74,7 +74,7 @@ export async function decodeChain(pem: string): Promise<DecodedChain> {
 	if (!crypto?.subtle) throw new Error('The Web Crypto API is not available in this environment.');
 	cryptoProvider.set(crypto);
 
-	const x509 = blocks.map((b) => new X509Certificate(b.pem));
+	const x509 = blocks.map((b) => new X509Certificate(pemToX509Der(b.pem)));
 	const decoded = await Promise.all(blocks.map((b) => decodeCertificate(b.pem)));
 
 	const links: ChainLink[] = await Promise.all(

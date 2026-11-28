@@ -203,3 +203,21 @@ export function derToPem(der: Uint8Array, type = 'CERTIFICATE'): string {
 	const lines = b64.match(/.{1,64}/g) ?? [];
 	return `-----BEGIN ${type}-----\n${lines.join('\n')}\n-----END ${type}-----`;
 }
+
+/**
+ * DER bytes for the `@peculiar/x509` constructors (`X509Certificate`,
+ * `Pkcs10CertificateRequest`, `X509Crl`), from the first armoured block of
+ * `input` or from bare base64. Those constructors never see user text: given a
+ * string, or bytes that do not start with a DER SEQUENCE, they sniff it with a
+ * backtracking PEM regex that a few hundred hostile characters turn into a
+ * hang. Decoding here goes through the linear `splitBlocks` and `pemToDer`
+ * instead, and the 0x30 check keeps the library on its no-sniffing path.
+ */
+export function pemToX509Der(input: string): BufferSource {
+	assertInputSize(input);
+	const der = pemToDer(splitBlocks(input)[0]?.pem ?? input);
+	if (der[0] !== 0x30) {
+		throw new Error('The content is not DER (it does not start with an ASN.1 SEQUENCE).');
+	}
+	return der as BufferSource;
+}

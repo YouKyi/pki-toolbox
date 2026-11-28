@@ -6,7 +6,7 @@ import '@abraham/reflection';
 import { X509Crl } from '@peculiar/x509';
 import * as asn1js from 'asn1js';
 import { humanSignatureAlgorithm, formatSerial } from './format';
-import { assertInputSize } from './pem';
+import { assertInputSize, pemToX509Der } from './pem';
 
 /** RFC 5280 §5.3.1 revocation reason codes. */
 const CRL_REASONS: Record<number, string> = {
@@ -63,7 +63,7 @@ export function decodeCrl(input: string): DecodedCrl {
 
 	let crl: X509Crl;
 	try {
-		crl = new X509Crl(input);
+		crl = new X509Crl(pemToX509Der(input));
 	} catch (e) {
 		throw new Error(
 			`This does not look like an X.509 CRL (${e instanceof Error ? e.message : String(e)}).`,

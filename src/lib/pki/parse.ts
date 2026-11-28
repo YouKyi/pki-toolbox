@@ -22,7 +22,7 @@ import {
 	type Name
 } from '@peculiar/x509';
 import { ekuName, extensionName } from './oids';
-import { assertInputSize, splitBlocks } from './pem';
+import { assertInputSize, pemToX509Der, splitBlocks } from './pem';
 import {
 	bytesToHex,
 	humanKeyAlgorithm,
@@ -237,7 +237,7 @@ export async function decodeCertificate(input: string): Promise<DecodedCertifica
 
 	let cert: X509Certificate;
 	try {
-		cert = new X509Certificate(source);
+		cert = new X509Certificate(pemToX509Der(source));
 	} catch (e) {
 		throw new Error(`This does not look like an X.509 certificate (${errMessage(e)}).`, {
 			cause: e
@@ -296,7 +296,7 @@ export async function decodeCsr(input: string): Promise<DecodedCsr> {
 
 	let csr: Pkcs10CertificateRequest;
 	try {
-		csr = new Pkcs10CertificateRequest(input);
+		csr = new Pkcs10CertificateRequest(pemToX509Der(input));
 	} catch (e) {
 		throw new Error(`This does not look like a PKCS#10 request (${errMessage(e)}).`, {
 			cause: e

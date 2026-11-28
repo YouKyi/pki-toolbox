@@ -19,7 +19,7 @@ import {
 	type Extension,
 	type PublicKeyType
 } from '@peculiar/x509';
-import { pemToDer, derToPem } from './pem';
+import { pemToDer, derToPem, assertInputSize, pemToX509Der } from './pem';
 import { certificateExtensions, extensionByOid } from './parse';
 import {
 	ALGORITHMS,
@@ -89,6 +89,8 @@ function caAlgorithm(cert: X509Certificate): CaAlgo {
  * it can still sign, but nothing it issues will verify.
  */
 export async function importCa(certPem: string, keyPem: string): Promise<CaContext> {
+	assertInputSize(certPem);
+	assertInputSize(keyPem);
 	const crypto = webCrypto();
 	cryptoProvider.set(crypto);
 
@@ -100,7 +102,7 @@ export async function importCa(certPem: string, keyPem: string): Promise<CaConte
 
 	let cert: X509Certificate;
 	try {
-		cert = new X509Certificate(certPem);
+		cert = new X509Certificate(pemToX509Der(certPem));
 	} catch (e) {
 		throw new Error(`The CA certificate could not be parsed (${errMessage(e)}).`, { cause: e });
 	}
@@ -314,9 +316,10 @@ export async function issueCertificate(
  * whose proof-of-possession fails must not be certified.
  */
 async function csrPublicKey(csrPem: string, crypto: Crypto): Promise<PublicKeyType> {
+	assertInputSize(csrPem);
 	let csr: Pkcs10CertificateRequest;
 	try {
-		csr = new Pkcs10CertificateRequest(csrPem);
+		csr = new Pkcs10CertificateRequest(pemToX509Der(csrPem));
 	} catch (e) {
 		throw new Error(`This does not look like a PKCS#10 request (${errMessage(e)}).`, {
 			cause: e
