@@ -2,6 +2,7 @@
 	import { requireTool } from '#lib/tools.js';
 	import { createDecodeFlow } from '#lib/decodeFlow.svelte.js';
 	import { decodeCrl, type DecodedCrl } from '#lib/pki/crl.js';
+	import { crlFreshness } from '#lib/pki/crl-freshness.js';
 	import { formatDate } from '#lib/pki/format.js';
 	import { TEST_CRL } from '#lib/samples.js';
 	import ToolHeader from '#lib/components/ToolHeader.svelte';
@@ -16,7 +17,6 @@
 	const tool = requireTool('decode-crl');
 
 	const MAX_ROWS = 250;
-	const DAY_MS = 86_400_000;
 
 	/** The issuer's CN if the DN carries one; the whole DN is for the rows below. */
 	const issuerName = (c: DecodedCrl) => /CN=([^,]+)/.exec(c.issuer)?.[1]?.trim() ?? c.issuer;
@@ -28,14 +28,7 @@
 	 * A CRL past its next update is stale, and a stale CRL is the reason someone
 	 * opens this tool at 2am. The band says so before the entry table does.
 	 */
-	function freshness(c: DecodedCrl): { note: string; overdue: boolean } {
-		if (!c.nextUpdate) return { note: 'no next update announced', overdue: false };
-		const days = Math.round((c.nextUpdate.getTime() - Date.now()) / DAY_MS);
-		const count = new Intl.NumberFormat('en').format(Math.abs(days));
-		return days < 0
-			? { note: `overdue by ${count} days`, overdue: true }
-			: { note: days === 0 ? 'due today' : `in ${count} days`, overdue: false };
-	}
+	const freshness = (c: DecodedCrl) => crlFreshness(c, new Date());
 
 	const flow = createDecodeFlow({
 		run: (input) => decodeCrl(input),
