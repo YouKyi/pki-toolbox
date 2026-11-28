@@ -10,11 +10,14 @@
 	 *
 	 * Anything else the paste carries (a key, a CSR, a block under a label this
 	 * tool does not recognise) was not read either, and the alert says so: a
-	 * decoy ahead of the certificate must not pass in silence.
+	 * decoy ahead of the certificate must not pass in silence. A private key is
+	 * the normal companion of a server bundle, so it gets a neutral line of its
+	 * own rather than the warning.
 	 */
 	import Icon from './Icon.svelte';
 	import Alert from './Alert.svelte';
 	import { isCertificateLabel, splitBlocks, unreadBlocks } from '#lib/pki/pem.js';
+	import { detectPrivateKey } from '#lib/pki/detect.js';
 
 	type Props = {
 		/** What was decoded, as it was pasted. */
@@ -25,17 +28,28 @@
 
 	let { input, reading }: Props = $props();
 
-	const count = $derived(
-		splitBlocks(input).filter((block) => isCertificateLabel(block.type)).length
+	const blocks = $derived(splitBlocks(input));
+	const count = $derived(blocks.filter((block) => isCertificateLabel(block.type)).length);
+	const keys = $derived(
+		blocks.filter((block) => !isCertificateLabel(block.type) && detectPrivateKey(block.pem)).length
 	);
-	// Every BEGIN marker that is not one of the certificates counted above.
-	const others = $derived(unreadBlocks(input, count));
+	// Every BEGIN marker that is neither one of the certificates nor a key counted above.
+	const others = $derived(unreadBlocks(input, count + keys));
 </script>
 
 {#if count > 1}
 	<p class="flex items-start gap-2 text-sm text-ink-2">
 		<Icon name="info" size={16} class="mt-0.5 shrink-0 text-ink-3" />
 		<span>This paste carries {count} certificates. {reading}</span>
+	</p>
+{/if}
+{#if keys > 0}
+	<p class="flex items-start gap-2 text-sm text-ink-2">
+		<Icon name="info" size={16} class="mt-0.5 shrink-0 text-ink-3" />
+		<span>
+			This paste also carries {keys === 1 ? 'a private key' : `${keys} private keys`}, which this
+			tool does not read.
+		</span>
 	</p>
 {/if}
 {#if others > 0}

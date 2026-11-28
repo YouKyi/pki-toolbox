@@ -163,6 +163,12 @@ export async function importCa(certPem: string, keyPem: string): Promise<CaConte
 	}
 	const warnings: string[] = [];
 	const now = new Date();
+	// An Invalid Date compares false both ways and would pass both checks below.
+	if (!isValidDate(cert.notBefore) || !isValidDate(cert.notAfter)) {
+		warnings.push(
+			"This CA certificate's validity dates cannot be read: certificates it issues may not verify."
+		);
+	}
 	if (cert.notAfter < now) {
 		warnings.push(
 			`This CA certificate expired on ${cert.notAfter.toISOString().slice(0, 10)}: certificates it issues will not verify.`

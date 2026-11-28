@@ -411,6 +411,12 @@ test('S13 a private key names itself the moment it lands', async ({ page }) => {
 	await expect(page.getByText('A private key is in this box.')).toBeVisible();
 	await page.getByRole('button', { name: 'Decode' }).click();
 	await expect(region(page).getByRole('heading', { name: 'ISRG Root X1', level: 2 })).toBeVisible();
+	// The key is the normal companion of a server bundle: a neutral line, not
+	// the warning kept for blocks the tool could not place.
+	await expect(
+		region(page).getByText('This paste also carries a private key, which this tool does not read.')
+	).toBeVisible();
+	await expect(region(page).getByText('Part of this paste was not read')).toHaveCount(0);
 
 	// The certificate may move to a generic tool, but the adjacent key may not.
 	await region(page).getByRole('button', { name: 'Format conversion' }).click();

@@ -214,6 +214,7 @@ describe('issuing under a CA with an unusable notAfter', () => {
 		const bad = await patchCertTimes(ca, keys.privateKey, NB, { gen: INFINITE });
 		const pkcs8 = new Uint8Array(await crypto.subtle.exportKey('pkcs8', keys.privateKey));
 		const ctx = await importCa(pem(bad), derToPem(pkcs8, 'PRIVATE KEY'));
+		expect(ctx.warnings.some((w) => /validity dates cannot be read/i.test(w))).toBe(true);
 		const issued = await issueCertificate(ctx, {
 			commonName: 'leaf.example.test',
 			validityDays: 30,
