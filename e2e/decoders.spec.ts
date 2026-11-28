@@ -93,12 +93,13 @@ test('S17 decrypt PKCS#12 example, wrong password then right', async ({ page }) 
 	await expect(result.getByText('MAC verified', { exact: true })).toBeVisible();
 	await expect(result.getByText('2 certificates, 1 private key').first()).toBeVisible();
 	// The key is listed by its metadata, and nothing else: name, algorithm,
-	// whether it is encrypted.
+	// whether it is encrypted. The case is exact: the algorithm is a data badge
+	// and keeps its own, the encryption a state badge set in capitals.
 	const keys = result.getByRole('heading', { name: 'Private keys' }).locator('..');
 	await expect(keys.getByRole('listitem')).toHaveCount(1);
 	const item = await keys.getByRole('listitem').innerText();
 	expect(
-		/^\s*demo\.pki-toolbox\.test\s*EC\s*encrypted\s*$/i.test(item),
+		/^\s*demo\.pki-toolbox\.test\s*EC\s*ENCRYPTED\s*$/.test(item),
 		'the key line carries name, algorithm and encryption only'
 	).toBe(true);
 	await expect(keys.getByText('Private key material is never displayed.')).toBeVisible();
