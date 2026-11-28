@@ -2,7 +2,7 @@
 
 # ---- Stage 1: build the static site ----
 # Digest-pinned for a reproducible, immutable build base. Renovate keeps the
-# tag and the @sha256 digest in sync when a new node:24-alpine is published.
+# tag and the @sha256 digest in sync when a new node:26-alpine is published.
 FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS builder
 WORKDIR /app
 
@@ -50,11 +50,17 @@ COPY --from=builder /app/build /usr/share/nginx/html
 COPY nginx-main.conf /etc/nginx/nginx.conf
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-# Run as an unprivileged user; give it ownership of the paths nginx reads or
-# rewrites. The pid and temp files live in /tmp (writable by any user), so /run
-# ownership no longer matters. Validate the config at build time.
+# Run as an unprivileged user that can read, but not rewrite, what it serves:
+# the web root and the nginx config keep the root ownership COPY gives them and
+# are made world-readable (a+rX also covers a build context checked out with a
+# restrictive umask), so a compromised worker cannot alter the pages, their CSP
+# or the response headers. nginx writes only its pid and temp files, all under
+# /tmp (nginx-main.conf); app owns /var/cache/nginx, home of the compiled-in
+# temp paths that config overrides, only as a fallback. Validate the config at
+# build time.
 RUN adduser -D -u 1001 app \
-	&& chown -R app:app /var/cache/nginx /usr/share/nginx/html /etc/nginx/conf.d /etc/nginx/nginx.conf \
+	&& chown -R app:app /var/cache/nginx \
+	&& chmod -R a+rX,go-w /usr/share/nginx/html /etc/nginx/conf.d /etc/nginx/nginx.conf \
 	&& nginx -t \
 	&& rm -rf /tmp/nginx.pid /tmp/nginx-client-body /tmp/nginx-proxy /tmp/nginx-fastcgi /tmp/nginx-uwsgi /tmp/nginx-scgi
 

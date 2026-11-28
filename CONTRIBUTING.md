@@ -57,8 +57,8 @@ scope, e.g. `fix(chain): verify signatures, not just DN strings`.
    [`CHANGELOG.md`](./CHANGELOG.md) when the change deserves more than its
    commit subject: written entries are published as is. Skip this for
    dependency bumps, which CI lists on its own.
-4. Open a merge request against `main`. The MR pipeline always runs lint and
-   test (including the supply-chain scan); the `docker` job runs only when a
+4. Open a merge request against `main`. The MR pipeline always runs lint,
+   test, e2e and the repository scans; the `docker` job runs only when a
    build-affecting file changed.
 
 ## Releases
@@ -72,16 +72,16 @@ is merged, and the tag pipeline verifies that signature before publishing.
 
 ## Continuous integration
 
-The pipeline (`.gitlab-ci.yml`) has five stages: `lint`, `test`, `scan`,
+The pipeline (`.gitlab-ci.yml`) has five stages: `lint`, `test`, `e2e`,
 `docker`, and `release`.
 
-| Stage     | Jobs                                                                                                   | When                                                                            |
-| --------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `lint`    | `pnpm lint`, `pnpm check`                                                                              | Every pipeline                                                                  |
-| `test`    | `pnpm test`                                                                                            | Every pipeline                                                                  |
-| `scan`    | `supply-chain` (Trivy filesystem scan: dependencies, secrets, licenses, CycloneDX SBOM)                | Every pipeline                                                                  |
-| `docker`  | `container-image` chain: build and push of a candidate, Trivy scan by digest, promotion of that digest | Tags unconditionally; branches and MRs only when a build-affecting file changed |
-| `release` | Publish a GitLab Release from the matching `CHANGELOG.md` section                                      | `vX.Y.Z` tags only                                                              |
+| Stage     | Jobs                                                                                                                                     | When                                                                            |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `lint`    | `pnpm lint`, `pnpm check`; ci-catalog repository scans (`gitleaks-scan`, `ggshield-scan`, `trivy-vuln`, `trivy-secret`, `trivy-license`) | Every pipeline                                                                  |
+| `test`    | `pnpm test:coverage`                                                                                                                     | Every pipeline                                                                  |
+| `e2e`     | Playwright against the built static output                                                                                               | Every pipeline                                                                  |
+| `docker`  | `container-image` chain: build and push of a candidate, Trivy scan by digest, promotion of that digest                                   | Tags unconditionally; branches and MRs only when a build-affecting file changed |
+| `release` | Publish a GitLab Release from the matching `CHANGELOG.md` section                                                                        | `vX.Y.Z` tags only                                                              |
 
 There is no separate `build` stage: the build runs inside the `docker` job's
 multi-stage Dockerfile. The image build starts right away and pushes an
