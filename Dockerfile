@@ -30,12 +30,6 @@ RUN pnpm build
 # tag and the @sha256 digest in sync when a new nginx:1.31-alpine-slim ships.
 FROM nginx:1.31-alpine-slim@sha256:c293b28729906d97fa5302fce3bd79bd27a3ea9a5d9604e21c6ff0ebf14549fc
 
-# Alpine ships a security fix before the nginx image is rebuilt around it: the
-# pinned base carries pcre2 10.48-r0, vulnerable to CVE-2026-103111. Upgrading
-# the package by name keeps the rest of the base pinned to its digest. Drop this
-# once an nginx:1.31-alpine-slim ships pcre2 10.49-r0 or later.
-RUN apk upgrade --no-cache pcre2
-
 # OCI image metadata. The defaults make a local `docker build` self-describing;
 # CI overrides SOURCE_URL/VCS_REF/BUILD_DATE with the real repository, commit
 # SHA and build timestamp via --build-arg.

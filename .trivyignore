@@ -1,0 +1,12 @@
+# Vulnerabilites de l'image de base nginx:1.31-alpine-slim, corrigees cote Alpine
+# mais pas encore dans une image nginx republiee. Hors de notre controle : on
+# attend que Renovate apporte le nouveau digest. Chaque entree expire pour forcer
+# la revue ; a l'echeance, retirer celles que la base corrige, prolonger les autres.
+
+# pcre2 10.48-r0, corrige en 10.49-r0
+CVE-2026-103111 exp:2027-01-06
+# busybox, busybox-binsh, ssl_client 1.37.0-r31, corrige en 1.37.0-r32
+CVE-2026-140044 exp:2027-01-06
+# libcrypto3, libssl3 3.5.9-r1, corrige en 3.5.10-r0
+CVE-2026-107494 exp:2027-01-06
+CVE-2026-124709 exp:2027-01-06
