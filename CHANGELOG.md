@@ -10,6 +10,32 @@ dependency at its latest version.
 
 ## [Unreleased]
 
+## [2.5.1] - 2026-11-29
+
+### Fixed
+
+- [ignore upstream base image CVEs instead of patching packages](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/cdfaf77f) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/444))
+
+### Dependencies
+
+- [@sveltejs/kit to v3.4.1](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/f72e1b7d) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/428))
+- [@sveltejs/vite-plugin-svelte to v7.3.3](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/1091a290) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/447))
+- [@types/node to v26.6.11](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/11684670) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/430))
+- [aquasec/trivy docker tag to v0.77.0](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/f3490be7) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/440))
+- [eslint to v10.16.0](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/ae1ece83) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/435))
+- [eslint-config-prettier to v10.1.9](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/1854dfdd) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/434))
+- [globals to v17.15.0](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/e6a56c4f) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/441))
+- [lock file maintenance](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/122266c5) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/445))
+- [node.js to 454d0b0](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/e95cfd51) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/438))
+- [playwright to v1.65.2](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/42c3d0dd) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/436))
+- [pnpm to v12.26.0](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/47e41b5e) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/437))
+- [prettier to v3.10.2](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/a7a6851d) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/448))
+- [svelte to v5.60.0](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/3610fa91) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/443))
+- [svelte-check to v4.7.9](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/5560cec2) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/439))
+- [vite to v8.4.1](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/cf394384) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/442))
+- [vitest monorepo to v5.1.2](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/ac02cdd5) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/426))
+- [youkyi-hq/platform/ci/ci-catalog to v5.2.2](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/dec1d676) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/446))
+
 ## [2.5.0] - 2026-11-28
 
 ### Changed
@@ -531,7 +557,8 @@ leaves the browser.
   under 25 MB.
 - Vitest unit tests and a GitLab CI pipeline (lint, test, build, docker).
 
-[Unreleased]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.5.0...main
+[Unreleased]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.5.1...main
+[2.5.1]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.5.0...v2.5.1
 [2.5.0]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.4.9...v2.5.0
 [2.4.9]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.4.8...v2.4.9
 [2.4.8]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.4.7...v2.4.8
