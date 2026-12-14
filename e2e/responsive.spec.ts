@@ -35,7 +35,7 @@ const PAGES: [string, string][] = [
 for (const [path, action] of PAGES) {
 	test(`no clipped content at ${PHONE.width}px: ${path}`, async ({ page }) => {
 		await page.setViewportSize(PHONE);
-		await page.goto(path);
+		await open(page, path);
 
 		// Every tool but the generator offers a deterministic sample.
 		const load = page.getByRole('button', { name: 'Load an example' });

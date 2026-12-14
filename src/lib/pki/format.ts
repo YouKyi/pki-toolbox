@@ -7,16 +7,26 @@ import * as asn1js from 'asn1js';
 /** Hex-encode bytes, lowercase, no separators. */
 export function bytesToHex(data: ArrayBuffer | Uint8Array): string {
 	const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
+	if (typeof bytes.toHex === 'function') return bytes.toHex();
 	let out = '';
 	for (let i = 0; i < bytes.length; i++) out += bytes[i].toString(16).padStart(2, '0');
 	return out;
 }
 
+const ascii = new TextDecoder();
+
 /** Group a hex string into uppercase colon-separated byte pairs (`AB:CD:…`). */
 export function hexWithColons(hex: string): string {
-	const clean = hex.replace(/[^0-9a-fA-F]/g, '');
+	const clean = hex.replace(/[^0-9a-fA-F]/g, '').toUpperCase();
 	const padded = clean.length % 2 === 1 ? '0' + clean : clean;
-	return (padded.match(/.{2}/g) ?? []).join(':').toUpperCase();
+	// Avoid allocating one substring per byte for multi-megabyte DER exports.
+	const out = new Uint8Array((padded.length / 2) * 3);
+	for (let i = 0, j = 0; i < padded.length; i += 2) {
+		out[j++] = padded.charCodeAt(i);
+		out[j++] = padded.charCodeAt(i + 1);
+		out[j++] = 58; // :
+	}
+	return ascii.decode(out.subarray(0, -1));
 }
 
 /**

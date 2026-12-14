@@ -199,29 +199,30 @@ export function looksLikePem(input: string): boolean {
 /** Decode a base64 string to bytes (works in browsers and Node). */
 export function base64ToBytes(b64: string): Uint8Array {
 	const clean = b64.replace(/\s+/g, '');
-	if (clean.length === 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(clean) || clean.length % 4 !== 0) {
+	// Both decoders validate the alphabet and padding but accept missing padding.
+	if (clean.length === 0 || clean.length % 4 !== 0) {
 		throw new Error('The content is not valid base64.');
 	}
-	let bin: string;
-	try {
-		bin = atob(clean);
-	} catch {
-		// The regex above only admits input atob accepts: this never runs.
-		/* v8 ignore next -- @preserve */
-		throw new Error('The content is not valid base64.');
-	}
-	if (bin.length > MAX_INPUT_BYTES) {
+	const padding = clean.endsWith('==') ? 2 : clean.endsWith('=') ? 1 : 0;
+	if ((clean.length / 4) * 3 - padding > MAX_INPUT_BYTES) {
 		throw new Error(
 			`The decoded content is too large (limit ${MAX_INPUT_BYTES / (1024 * 1024)} MB).`
 		);
 	}
-	const bytes = new Uint8Array(bin.length);
-	for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-	return bytes;
+	try {
+		if (typeof Uint8Array.fromBase64 === 'function') return Uint8Array.fromBase64(clean);
+		const bin = atob(clean);
+		const bytes = new Uint8Array(bin.length);
+		for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+		return bytes;
+	} catch {
+		throw new Error('The content is not valid base64.');
+	}
 }
 
 /** Encode bytes to base64 (works in browsers and Node). */
 export function bytesToBase64(bytes: Uint8Array): string {
+	if (typeof bytes.toBase64 === 'function') return bytes.toBase64();
 	let bin = '';
 	for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
 	return btoa(bin);
@@ -238,8 +239,13 @@ export function pemToDer(pem: string): Uint8Array {
 
 /** Wrap DER bytes into a PEM block of the given type (default `CERTIFICATE`). */
 export function derToPem(der: Uint8Array, type = 'CERTIFICATE'): string {
-	const b64 = bytesToBase64(der);
-	const lines = b64.match(/.{1,64}/g) ?? [];
+	return base64ToPem(bytesToBase64(der), type);
+}
+
+/** Wrap an already encoded, single-line base64 body in PEM armour. */
+export function base64ToPem(b64: string, type: string): string {
+	const lines = [];
+	for (let i = 0; i < b64.length; i += 64) lines.push(b64.slice(i, i + 64));
 	return `-----BEGIN ${type}-----\n${lines.join('\n')}\n-----END ${type}-----`;
 }
 

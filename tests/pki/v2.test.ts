@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { decodeCrl } from '#lib/pki/crl.js';
 import { decodePkcs7 } from '#lib/pki/pkcs7.js';
 import { decodePkcs12 } from '#lib/pki/pkcs12.js';
@@ -87,6 +87,30 @@ describe('parseAsn1', () => {
 });
 
 describe('convertArtefact / buildPkcs7', () => {
+	it.each(['native', 'fallback'])('preserves every byte with %s codecs', (mode) => {
+		const der = Buffer.from(Array.from({ length: 256 }, (_, i) => i));
+		const base64 = der.toString('base64');
+		if (mode === 'fallback') {
+			class LegacyBytes extends Uint8Array {}
+			Object.defineProperty(LegacyBytes, 'fromBase64', { value: undefined });
+			Object.defineProperty(LegacyBytes.prototype, 'toBase64', { value: undefined });
+			Object.defineProperty(LegacyBytes.prototype, 'toHex', { value: undefined });
+			vi.stubGlobal('Uint8Array', LegacyBytes);
+		}
+		try {
+			const [item] = convertArtefact(base64);
+			expect(Buffer.from(item.der)).toEqual(der);
+			expect(item.derHex).toBe(der.toString('hex'));
+			expect(item.derBase64).toBe(base64);
+			expect(item.pem.split('\n').slice(1, -1)).toEqual(base64.match(/.{1,64}/g));
+			for (const bad of ['AA=A', 'A===', 'AA-_', 'AA==AAAA']) {
+				expect(() => convertArtefact(bad)).toThrow(/not valid base64/);
+			}
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+
 	it('converts a single PEM certificate to DER representations', () => {
 		const items = convertArtefact(ISRG_ROOT_X2);
 		expect(items).toHaveLength(1);

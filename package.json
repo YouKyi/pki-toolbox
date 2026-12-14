@@ -29,7 +29,7 @@
 	"devDependencies": {
 		"@eslint/compat": "2.1.1",
 		"@eslint/js": "10.0.1",
-		"@playwright/test": "1.65.2",
+		"@playwright/test": "1.66.0",
 		"@sveltejs/adapter-static": "4.0.1",
 		"@sveltejs/kit": "3.5.2",
 		"@sveltejs/load-config": "0.2.3",

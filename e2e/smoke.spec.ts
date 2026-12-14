@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { open } from './live';
 import { PRIVATE_KEY } from './artefacts';
 
 /**
@@ -51,6 +52,7 @@ test('S1 home renders with content on the first frame, title set', async ({ page
 	// artefact names the tool it belongs to.
 	const box = page.getByLabel('PKI artefact input');
 	await expect(box).toBeVisible();
+	await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');
 	await page.getByRole('button', { name: 'Load an example' }).click();
 	await page.getByRole('button', { name: 'Open the right tool' }).click();
 	await expect(page).toHaveURL(/\/decode-certificate$/);
@@ -58,7 +60,7 @@ test('S1 home renders with content on the first frame, title set', async ({ page
 	expect(new URL(page.url()).search).toBe('');
 
 	// Nothing to route: the page says so rather than failing silently.
-	await page.goto('/');
+	await open(page, '/');
 	await page.getByLabel('PKI artefact input').fill('not an artefact');
 	await page.getByRole('button', { name: 'Open the right tool' }).click();
 	await expect(page.getByText('Nothing recognisable in there')).toBeVisible();
@@ -71,7 +73,7 @@ test('S1 home renders with content on the first frame, title set', async ({ page
 });
 
 test('S2 navigate home → tool → home, then a second full document load', async ({ page }) => {
-	await page.goto('/');
+	await open(page, '/');
 
 	// Navigate via the home card (robust, unlike the hover-driven desktop menu).
 	await page.getByRole('link', { name: 'Certificate decoder' }).click();
@@ -98,7 +100,7 @@ test('S3 theme follows the OS until the reader chooses', async ({ page }) => {
 	// An unset preference follows the operating system, so the test has to state
 	// which system it is standing in rather than assume light.
 	await page.emulateMedia({ colorScheme: 'dark' });
-	await page.goto('/');
+	await open(page, '/');
 	await expect(page.locator('html')).toHaveClass(/dark/);
 	expect(await page.evaluate(() => localStorage.getItem('pki-toolbox-theme'))).toBeNull();
 
@@ -114,7 +116,7 @@ test('S3 theme follows the OS until the reader chooses', async ({ page }) => {
 
 test('S3b an explicit choice outranks the OS and survives a reload', async ({ page }) => {
 	await page.emulateMedia({ colorScheme: 'light' });
-	await page.goto('/');
+	await open(page, '/');
 
 	// Light, because the OS says so and nothing was chosen yet.
 	await expect(page.locator('html')).not.toHaveClass(/dark/);
