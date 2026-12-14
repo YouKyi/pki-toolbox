@@ -13,7 +13,9 @@
 		{
 			"description": "The e2e image ships browsers under a build-number path the npm client resolves exactly (chromium_headless_shell-<build>). Bumped apart, each MR breaks the other's e2e job.",
 			"matchPackageNames": ["@playwright/test", "mcr.microsoft.com/playwright"],
-			"groupName": "playwright"
+			"matchUpdateTypes": ["major", "minor", "patch"],
+			"groupName": "playwright",
+			"minimumGroupSize": 2
 		}
 	],
 	"customManagers": [
