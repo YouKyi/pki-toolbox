@@ -1,4 +1,5 @@
-import { test, expect, type Page, type Locator } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+import { open, region } from './live';
 import { PRIVATE_KEY, REVOCATION_LIST } from './artefacts';
 
 /**
@@ -14,11 +15,6 @@ import { PRIVATE_KEY, REVOCATION_LIST } from './artefacts';
  * assertions are scoped to that region via `region()` so they never collide with
  * the page's own prose.
  */
-
-/** The per-page `#result` output region every tool renders into. */
-function region(page: Page): Locator {
-	return page.locator('#result');
-}
 
 /** Collects any request whose origin is not the local preview server. */
 function watchExternalRequests(page: Page): string[] {
@@ -42,7 +38,7 @@ function watchExternalRequests(page: Page): string[] {
 test('S4 decode certificate example (ISRG Root X1)', async ({ page }) => {
 	const external = watchExternalRequests(page);
 
-	await page.goto('/decode-certificate');
+	await open(page, '/decode-certificate');
 	await page.getByRole('button', { name: 'Load an example' }).click();
 	await expect(page.getByLabel('PKI artefact input')).not.toHaveValue('');
 	await page.getByRole('button', { name: 'Decode' }).click();
@@ -85,7 +81,7 @@ test('S4 decode certificate example (ISRG Root X1)', async ({ page }) => {
 // S5: CSR decoder via "Load an example" (TEST_CSR)
 // ---------------------------------------------------------------------------
 test('S5 decode CSR example', async ({ page }) => {
-	await page.goto('/decode-csr');
+	await open(page, '/decode-csr');
 	await page.getByRole('button', { name: 'Load an example' }).click();
 	await page.getByRole('button', { name: 'Decode' }).click();
 
@@ -115,7 +111,7 @@ test('S5 decode CSR example', async ({ page }) => {
 // S6: Chain decoder via "Load an example" (TEST_CHAIN: leaf+intermediate+root)
 // ---------------------------------------------------------------------------
 test('S6 decode chain example (ordered, consistent)', async ({ page }) => {
-	await page.goto('/decode-chain');
+	await open(page, '/decode-chain');
 	await page.getByRole('button', { name: 'Load an example' }).click();
 	await page.getByRole('button', { name: 'Decode the chain' }).click();
 
@@ -146,7 +142,7 @@ test('S6 decode chain example (ordered, consistent)', async ({ page }) => {
 // S7: Fingerprints via "Load an example" (ISRG_ROOT_X1)
 // ---------------------------------------------------------------------------
 test('S7 compute fingerprints example', async ({ page }) => {
-	await page.goto('/fingerprint');
+	await open(page, '/fingerprint');
 	await page.getByRole('button', { name: 'Load an example' }).click();
 	await page.getByRole('button', { name: 'Compute fingerprints' }).click();
 
@@ -170,7 +166,7 @@ test('S7 compute fingerprints example', async ({ page }) => {
 // S8: Format conversion via "Load an example" (ISRG_ROOT_X2, not X1)
 // ---------------------------------------------------------------------------
 test('S8 format conversion example (ISRG Root X2)', async ({ page }) => {
-	await page.goto('/format-convert');
+	await open(page, '/format-convert');
 	await page.getByRole('button', { name: 'Load an example' }).click();
 	await page.getByRole('button', { name: 'Convert' }).click();
 
@@ -200,7 +196,7 @@ test('S8 format conversion example (ISRG Root X2)', async ({ page }) => {
 // S9: Self-signed generation: fill form -> generate -> cert + private key
 // ---------------------------------------------------------------------------
 test('S9 generate self-signed certificate', async ({ page }) => {
-	await page.goto('/generate-selfsigned');
+	await open(page, '/generate-selfsigned');
 
 	// CN is pre-filled with example.local; overwrite it. Keep EC P-256 default.
 	const cn = page.getByLabel('Common Name (CN)');
@@ -238,7 +234,7 @@ test('S9 generate self-signed certificate', async ({ page }) => {
 // S10: CA signing, from the in-page test CA to an issued certificate
 // ---------------------------------------------------------------------------
 test('S10 issue a certificate from the generated test CA', async ({ page }) => {
-	await page.goto('/sign-certificate');
+	await open(page, '/sign-certificate');
 
 	// One click has to leave the CA generated, imported and folded: the button
 	// fills both fields, waits for the invalidating effect, then imports.
@@ -273,7 +269,7 @@ test('S10 issue a certificate from the generated test CA', async ({ page }) => {
 test('S11 the no-network claim carries its proof', async ({ page }) => {
 	const external = watchExternalRequests(page);
 
-	await page.goto('/decode-certificate');
+	await open(page, '/decode-certificate');
 
 	// The claim sits in the box that receives the artefact, not under the
 	// action row where it used to be read after the fact.
@@ -306,7 +302,7 @@ test('S11 the no-network claim carries its proof', async ({ page }) => {
 // S14: what a reader does with the answer once they have it
 // ---------------------------------------------------------------------------
 test('S14 copy, carry and the slash shortcut', async ({ page }) => {
-	await page.goto('/decode-certificate');
+	await open(page, '/decode-certificate');
 	await page.getByRole('button', { name: 'Load an example' }).click();
 	await page.getByRole('button', { name: 'Decode' }).click();
 
@@ -339,7 +335,7 @@ test('S14 copy, carry and the slash shortcut', async ({ page }) => {
 // S12: a mismatched artefact names itself and carries over to the right tool
 // ---------------------------------------------------------------------------
 test('S12 a CRL pasted in the certificate decoder routes to the CRL decoder', async ({ page }) => {
-	await page.goto('/decode-certificate');
+	await open(page, '/decode-certificate');
 
 	// The body does not need to parse: what is on trial here is the label, and
 	// the failure that follows is exactly the case being fixed.
@@ -363,7 +359,7 @@ test('S12 a CRL pasted in the certificate decoder routes to the CRL decoder', as
 test('S13 a private key names itself the moment it lands', async ({ page }) => {
 	const key = PRIVATE_KEY;
 
-	await page.goto('/decode-certificate');
+	await open(page, '/decode-certificate');
 	await page.getByLabel('PKI artefact input').fill(key);
 
 	// No decode needed: the veil lands with the paste, covers the key material,
@@ -390,10 +386,10 @@ test('S13 a private key names itself the moment it lands', async ({ page }) => {
 	// A fullchain in the certificate decoder: the first certificate is the
 	// answer, and the page says how many the paste held rather than letting the
 	// reader believe their file carried one.
-	await page.goto('/decode-chain');
+	await open(page, '/decode-chain');
 	await page.getByRole('button', { name: 'Load an example' }).click();
 	const chain = await page.getByLabel('PKI artefact input').inputValue();
-	await page.goto('/decode-certificate');
+	await open(page, '/decode-certificate');
 	await page.getByLabel('PKI artefact input').fill(chain);
 	await page.getByRole('button', { name: 'Decode' }).click();
 	await expect(
@@ -404,7 +400,7 @@ test('S13 a private key names itself the moment it lands', async ({ page }) => {
 	// A key travelling with its certificate, which is what a server `.pem` holds
 	// and what a reader pastes: still covered, and no longer in the way of the
 	// certificate underneath it.
-	await page.goto('/decode-certificate');
+	await open(page, '/decode-certificate');
 	await page.getByRole('button', { name: 'Load an example' }).click();
 	const example = await page.getByLabel('PKI artefact input').inputValue();
 	await page.getByLabel('PKI artefact input').fill(`${key}\n${example}`);
@@ -431,7 +427,7 @@ test('S13 a private key names itself the moment it lands', async ({ page }) => {
 
 	// The signing page asks for a CA key on purpose. The veil still covers it,
 	// because key material is never displayed, but it stops scolding.
-	await page.goto('/sign-certificate');
+	await open(page, '/sign-certificate');
 	await page.getByLabel('PKI artefact input').nth(1).fill(key);
 	await expect(page.getByText('A private key is in this box.')).toBeVisible();
 	await expect(page.getByText(/It is what this step needs/)).toBeVisible();
