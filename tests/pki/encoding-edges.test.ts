@@ -192,6 +192,14 @@ describe('splitBlocks marker scanning', () => {
 });
 
 describe('base64 and PEM helpers', () => {
+	it('counts only decoded bytes at the input limit, excluding padding', () => {
+		const b64 = bytesToBase64(new Uint8Array(MAX_INPUT_BYTES));
+		expect(base64ToBytes(b64)).toHaveLength(MAX_INPUT_BYTES);
+		expect(() => base64ToBytes(b64.slice(0, -2) + 'A=')).toThrowError(
+			/decoded content is too large/
+		);
+	});
+
 	it('refuses decoded content larger than the input limit', () => {
 		const b64 = bytesToBase64(new Uint8Array(MAX_INPUT_BYTES + 3));
 		expect(() => base64ToBytes(b64)).toThrowError(/decoded content is too large/);

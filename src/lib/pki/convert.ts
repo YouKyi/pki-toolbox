@@ -2,7 +2,7 @@
  * Format conversion between PEM, DER and PKCS#7, pure functions over bytes.
  */
 import * as pkijs from 'pkijs';
-import { splitBlocks, pemToDer, derToPem, bytesToBase64, assertInputSize } from './pem';
+import { splitBlocks, pemToDer, base64ToPem, bytesToBase64, assertInputSize } from './pem';
 import { bytesToHex } from './format';
 import { ensurePkijsEngine, toArrayBuffer } from './engine';
 import { detectPrivateKey } from './detect';
@@ -28,11 +28,12 @@ export type ConvertedItem = {
 };
 
 function itemFromDer(der: Uint8Array, label: string): ConvertedItem {
+	const derBase64 = bytesToBase64(der);
 	return {
 		label,
-		pem: derToPem(der, label),
+		pem: base64ToPem(derBase64, label),
 		der,
-		derBase64: bytesToBase64(der),
+		derBase64,
 		derHex: bytesToHex(der)
 	};
 }
