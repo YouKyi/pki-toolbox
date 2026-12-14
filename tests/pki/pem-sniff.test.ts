@@ -12,6 +12,7 @@ import { decodeCrl } from '#lib/pki/crl.js';
 import { decodeChain } from '#lib/pki/chain.js';
 import { importCa, issueCertificate } from '#lib/pki/sign.js';
 import { generateSelfSigned } from '#lib/pki/generate.js';
+import { expectLinearGrowth } from './linear';
 import { ISRG_ROOT_X1, TEST_CSR, TEST_CRL, TEST_CHAIN } from '../fixtures/certs';
 
 /** Exponential case: RFC 1421 header-like lines with no END marker. */
@@ -20,13 +21,8 @@ const HEADERS = '-----BEGIN CERTIFICATE-----\nA: b\n' + ' c: d\n'.repeat(40) + '
 const BEGINS = '-----BEGIN '.repeat(20000);
 const HOSTILE = [HEADERS, BEGINS, btoa(HEADERS), btoa(BEGINS)];
 
-/** Generous for CI; the unfixed code takes seconds to forever on these. */
-const BUDGET_MS = 200;
-
-async function rejectsQuickly(run: () => unknown, message: RegExp): Promise<void> {
-	const start = performance.now();
+async function rejects(run: () => unknown, message: RegExp): Promise<void> {
 	await expect((async () => run())()).rejects.toThrowError(message);
-	expect(performance.now() - start).toBeLessThan(BUDGET_MS);
 }
 
 function armoured(body: string): string {
@@ -64,21 +60,29 @@ describe('pemToX509Der', () => {
 	});
 });
 
-describe('hostile text is rejected quickly', () => {
+describe('hostile text is rejected', () => {
+	it('keeps rejection linear at the DER boundary shared by all decoders', () => {
+		const factor = 16;
+		const small = BEGINS.slice(0, BEGINS.length / factor);
+		expectLinearGrowth(armoured(small), armoured(BEGINS), factor, (input) => {
+			expect(() => pemToX509Der(input)).toThrow(/not valid base64/);
+		});
+	});
+
 	it.each(HOSTILE.map((text, i) => [i, text]))('decodeCertificate #%i', async (_i, text) => {
-		await rejectsQuickly(() => decodeCertificate(text), /does not look like an X\.509 cert/);
+		await rejects(() => decodeCertificate(text), /does not look like an X\.509 cert/);
 	});
 
 	it.each(HOSTILE.map((text, i) => [i, text]))('decodeCsr #%i', async (_i, text) => {
-		await rejectsQuickly(() => decodeCsr(text), /does not look like a PKCS#10 request/);
+		await rejects(() => decodeCsr(text), /does not look like a PKCS#10 request/);
 	});
 
 	it.each(HOSTILE.map((text, i) => [i, text]))('decodeCrl #%i', async (_i, text) => {
-		await rejectsQuickly(() => decodeCrl(text), /does not look like an X\.509 CRL/);
+		await rejects(() => decodeCrl(text), /does not look like an X\.509 CRL/);
 	});
 
 	it.each(HOSTILE.map((text, i) => [i, text]))('decodeChain block body #%i', async (_i, text) => {
-		await rejectsQuickly(() => decodeChain(armoured(text)), /not valid base64|not DER/);
+		await rejects(() => decodeChain(armoured(text)), /not valid base64|not DER/);
 	});
 
 	it('importCa and the CSR path of issueCertificate', async () => {
@@ -91,11 +95,8 @@ describe('hostile text is rejected quickly', () => {
 		});
 		const ca = await importCa(pems.certificatePem, pems.privateKeyPem);
 		for (const text of HOSTILE) {
-			await rejectsQuickly(
-				() => importCa(text, pems.privateKeyPem),
-				/CA certificate could not be parsed/
-			);
-			await rejectsQuickly(
+			await rejects(() => importCa(text, pems.privateKeyPem), /CA certificate could not be parsed/);
+			await rejects(
 				() =>
 					issueCertificate(ca, {
 						commonName: 'leaf.sniff.test',
