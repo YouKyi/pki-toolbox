@@ -10,6 +10,25 @@ dependency at its latest version.
 
 ## [Unreleased]
 
+## [2.5.2] - 2026-12-07
+
+### Changed
+
+- [speed up PEM and DER conversion with native byte codecs](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/832973d2) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/467))
+
+### Dependencies
+
+- [@sveltejs/kit to v3.5.2](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/5432640d) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/463))
+- [@types/node to v26.6.12](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/a19b6e97) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/466))
+- [eslint-config-prettier to v10.2.0](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/02681166) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/462))
+- [lock file maintenance](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/185c8fc0) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/464))
+- [nginx:1.31-alpine-slim docker digest to a97e53d](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/4a2c1021) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/456))
+- [node.js to 86e5f87](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/f385088a) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/455))
+- [pnpm to v12.29.0](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/d9a3d5b3) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/465))
+- [svelte to v5.60.2](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/a72021c8) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/452))
+- [typescript-eslint to v8.75.0](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/adedbbd1) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/458))
+- [vite to v8.4.2](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/d28d37da) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/461))
+
 ## [2.5.1] - 2026-11-29
 
 ### Fixed
@@ -557,7 +576,8 @@ leaves the browser.
   under 25 MB.
 - Vitest unit tests and a GitLab CI pipeline (lint, test, build, docker).
 
-[Unreleased]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.5.1...main
+[Unreleased]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.5.2...main
+[2.5.2]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.5.1...v2.5.2
 [2.5.1]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.5.0...v2.5.1
 [2.5.0]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.4.9...v2.5.0
 [2.4.9]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.4.8...v2.4.9
