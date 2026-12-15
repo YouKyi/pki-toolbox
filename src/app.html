@@ -12,6 +12,22 @@
 			name="description"
 			content="Self-hosted, 100% client-side decoder for X.509 certificates, CSRs and certificate chains."
 		/>
+		<!-- Link previews (chat, forums, social). Crawlers need an absolute URL,
+		     so self-hosted copies still point at the public demo's image. -->
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content="PKI Toolbox" />
+		<meta
+			property="og:description"
+			content="Decode certificates without uploading them. Everything runs in your browser."
+		/>
+		<meta property="og:image" content="https://pki-toolbox.youkyi.net/og.png" />
+		<meta property="og:image:width" content="1280" />
+		<meta property="og:image:height" content="640" />
+		<meta
+			property="og:image:alt"
+			content="PKI Toolbox: decode certificates without uploading them, next to a decoded certificate"
+		/>
+		<meta name="twitter:card" content="summary_large_image" />
 		<!-- No-FOUC theme application, before first paint: an explicit choice wins,
 		     otherwise the operating system decides. This mirrors the resolution in
 		     src/lib/theme.svelte.ts and has to run here, before anything paints,
