@@ -32,7 +32,7 @@
 		"@playwright/test": "1.66.0",
 		"@sveltejs/adapter-static": "4.0.1",
 		"@sveltejs/kit": "3.5.2",
-		"@sveltejs/load-config": "0.2.3",
+		"@sveltejs/load-config": "0.2.4",
 		"@sveltejs/vite-plugin-svelte": "7.3.3",
 		"@tailwindcss/typography": "0.5.20",
 		"@tailwindcss/vite": "4.3.5",
