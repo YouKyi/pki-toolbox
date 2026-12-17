@@ -10,6 +10,20 @@ dependency at its latest version.
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-15
+
+### Added
+
+- [add Open Graph preview image](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/61e716d1) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/468))
+
+### Dependencies
+
+- [@sveltejs/load-config to v0.2.4](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/505a9b81) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/470))
+- [eslint to v10.17.0](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/623dca53) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/471))
+- [nginx:1.31-alpine-slim docker digest to 16e1ee2](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/c9d4e8a1) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/473))
+- [svelte to v5.61.0](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/4e5387ca) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/474))
+- [svelte-check to v4.8.0](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/commit/e7c97507) ([merge request](https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/merge_requests/472))
+
 ## [2.5.2] - 2026-12-07
 
 ### Changed
@@ -576,7 +590,8 @@ leaves the browser.
   under 25 MB.
 - Vitest unit tests and a GitLab CI pipeline (lint, test, build, docker).
 
-[Unreleased]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.5.2...main
+[Unreleased]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.6.0...main
+[2.6.0]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.5.2...v2.6.0
 [2.5.2]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.5.1...v2.5.2
 [2.5.1]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.5.0...v2.5.1
 [2.5.0]: https://gitlab.int.youkyi.net/youkyi-hq/oss/pki-toolbox/-/compare/v2.4.9...v2.5.0
