@@ -58,7 +58,7 @@ export default defineConfig({
 		coverage: {
 			provider: 'v8',
 			include: ['src/lib/**/*.ts'],
-			reporter: ['text', 'text-summary', 'html', 'cobertura'],
+			reporter: ['text', 'text-summary', 'json-summary', 'html', 'cobertura'],
 			thresholds: { 100: true }
 		},
 		projects: [

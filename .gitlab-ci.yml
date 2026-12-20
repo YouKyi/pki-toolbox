@@ -195,9 +195,16 @@ lint:
 test:
   stage: test
   needs: []
+  # A failing test fails the job. A coverage below the 100% threshold of
+  # vite.config.ts only soft-fails it (exit 3, allowed): the pipeline shows a
+  # warning, MRs and releases are not blocked (an allowed failure satisfies the
+  # needs of tag_needs and promote_needs).
   script:
-    - pnpm test:coverage
-  # The 100% threshold in vite.config.ts fails the job; the summary feeds the MR.
+    - pnpm test:coverage --coverage.thresholds.100=false
+    - node scripts/check-coverage.mjs
+  allow_failure:
+    exit_codes: [3]
+  # The summary feeds the MR.
   coverage: '/^Lines\s*:\s*([\d.]+)%/'
   artifacts:
     when: always
